@@ -2,289 +2,487 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>CURSE — Demonic 2D Roguelite</title>
 <style>
   :root {
-    --bg: #0b070a;
-    --panel: rgba(18, 11, 16, 0.92);
-    --border: #4a1c28;
+    --black: #050507;
+    --panel: rgba(9, 9, 12, 0.90);
+    --panel-solid: #0a0a0e;
+    --panel-2: #121218;
+    --border: #23232e;
+    --border-hi: #3a3a4a;
     --crimson: #e63946;
-    --crimson-glow: #ff4d6d;
-    --gold: #f4c430;
-    --arcane: #7b61ff;
-    --text: #f3e9ec;
-    --muted: #9e8a92;
+    --crimson-soft: rgba(230, 57, 70, 0.22);
+    --gold: #f5c542;
+    --arcane: #8b5cf6;
+    --text: #f1f1f5;
+    --muted: #8b8b9c;
   }
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: var(--bg); color: var(--text);
+    overflow: hidden; background: var(--black); color: var(--text);
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    touch-action: none;
   }
   #gameCanvas {
     display: block; width: 100vw; height: 100vh;
-    cursor: crosshair; image-rendering: pixelated;
+    cursor: crosshair;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  .px-img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
 
-  /* HUD */
+  /* ===================== HUD (SLEEK BLACK) ===================== */
   #hud {
     position: fixed; inset: 0; pointer-events: none;
-    display: none; flex-direction: column; justify-content: space-between;
-    padding: 14px 18px;
+    display: none; z-index: 10;
   }
-  .hud-top {
-    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+
+  /* TOP-LEFT: HP, XP, Memoirs */
+  .hud-tl {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: max(12px, env(safe-area-inset-left));
+    display: flex; flex-direction: column; gap: 7px;
+    width: min(232px, 44vw);
   }
-  .hud-left {
-    display: flex; flex-direction: column; gap: 8px; min-width: 250px;
+  .dark-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.72);
   }
-  .bar-wrap {
-    background: rgba(12, 7, 10, 0.85); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 8px; backdrop-filter: blur(4px);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.6);
-  }
-  .bar-label {
-    display: flex; justify-content: space-between; font-size: 12px;
-    font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px;
+  .bar-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 4px;
   }
   .bar-track {
-    height: 11px; background: #1e1217; border-radius: 4px; overflow: hidden;
-    border: 1px solid rgba(255,255,255,0.06);
+    height: 9px; background: #17171f; border-radius: 99px; overflow: hidden;
+    border: 1px solid #262632;
   }
-  .bar-fill { height: 100%; transition: width 0.12s ease; }
+  .bar-fill { height: 100%; transition: width 0.12s ease; border-radius: 99px; }
   #hpFill { background: linear-gradient(90deg, #9b111e, #ff3b5c); width: 100%; }
-  #xpFill { background: linear-gradient(90deg, #5a38d4, #9f7aea); width: 0%; }
+  #xpFill { background: linear-gradient(90deg, #5b21b6, #a78bfa); width: 0%; }
 
-  .memoir-tracker {
-    display: flex; gap: 6px; align-items: center;
-    background: rgba(12, 7, 10, 0.85); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 10px;
+  .memoir-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    padding: 6px 9px;
   }
+  .memoir-pips { display: flex; gap: 5px; }
   .memoir-pip {
-    width: 28px; height: 28px; border-radius: 5px;
-    border: 1px solid #3c222a; background: #1a1015;
+    width: 24px; height: 24px; border-radius: 6px;
+    border: 1px solid #262632; background: #101016;
     display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 800; color: #6e5760;
-    transition: all 0.25s;
+    font-size: 11px; font-weight: 800; color: #5c5c70;
+    transition: all 0.2s;
   }
   .memoir-pip.active {
     border-color: #38bdf8; color: #7dd3fc;
-    box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
-    animation: pulsePip 1.4s infinite;
+    background: rgba(56, 189, 248, 0.14);
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
   }
   .memoir-pip.done {
-    border-color: var(--gold); background: rgba(244, 196, 48, 0.2);
-    color: var(--gold); box-shadow: 0 0 10px rgba(244, 196, 48, 0.35);
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(245, 197, 66, 0.16);
   }
-  @keyframes pulsePip {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.08); }
+  .mini-stats {
+    display: flex; gap: 10px; font-size: 11px; color: var(--muted);
+    padding: 5px 10px;
   }
+  .mini-stats b { color: var(--text); }
 
-  /* Boss Bar */
+  /* TOP-CENTER: Boss Bar */
   #bossBarWrap {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%; transform: translateX(-50%);
     display: none; flex-direction: column; align-items: center;
-    width: min(460px, 50vw); margin: 0 auto;
-    background: rgba(18, 6, 10, 0.92); border: 1px solid #9b111e;
-    border-radius: 8px; padding: 8px 14px;
-    box-shadow: 0 0 24px rgba(230, 57, 70, 0.45);
+    width: min(380px, 42vw);
+    background: rgba(10, 7, 10, 0.94);
+    border: 1px solid #6b1522;
+    border-radius: 10px; padding: 8px 12px;
+    box-shadow: 0 0 28px rgba(230, 57, 70, 0.35);
   }
   #bossName {
-    font-size: 14px; font-weight: 800; letter-spacing: 1.5px;
-    text-transform: uppercase; color: #ff6b81; margin-bottom: 5px;
+    font-size: 12px; font-weight: 900; letter-spacing: 1.2px;
+    color: #ff6b81; margin-bottom: 5px; text-align: center;
   }
   #bossHpTrack {
-    width: 100%; height: 14px; background: #220b10; border-radius: 4px;
-    overflow: hidden; border: 1px solid #611420;
+    width: 100%; height: 11px; background: #1b0b10; border-radius: 99px;
+    overflow: hidden; border: 1px solid #4d131c;
   }
   #bossHpFill {
     height: 100%; width: 100%;
-    background: linear-gradient(90deg, #7a0018, #e63946, #ff6b6b);
+    background: linear-gradient(90deg, #880d1e, #e63946, #ff6b6b);
     transition: width 0.08s linear;
   }
   #ritualProgress {
-    font-size: 11px; color: #7dd3fc; margin-top: 4px; font-weight: 700;
+    font-size: 10px; color: #7dd3fc; margin-top: 4px; font-weight: 700; text-align: center;
   }
 
-  /* Minimap */
-  .hud-right {
+  /* TOP-RIGHT: WEAPON SLOTS + CONTROLS + COMPACT MINIMAP */
+  .hud-tr {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
     display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
   }
-  #minimapWrap {
-    position: relative; width: 164px; height: 164px;
-    background: rgba(10, 5, 8, 0.9); border: 2px solid var(--border);
-    border-radius: 8px; overflow: hidden;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.7);
-  }
-  #minimapCanvas { width: 160px; height: 160px; display: block; }
-  .mini-controls {
-    pointer-events: auto; display: flex; gap: 6px;
-  }
-  .mini-btn {
-    background: rgba(18, 11, 16, 0.88); border: 1px solid var(--border);
-    color: var(--text); border-radius: 6px; padding: 5px 10px;
-    font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .mini-btn:hover { border-color: var(--crimson); color: #fff; }
-
-  /* Bottom Weapon Slots */
-  .hud-bottom {
-    display: flex; justify-content: space-between; align-items: flex-end;
-  }
   .weapon-slots {
-    display: flex; gap: 10px;
+    display: flex; gap: 7px; pointer-events: auto;
   }
   .weapon-slot {
-    width: 215px; background: rgba(14, 9, 13, 0.9);
-    border: 2px solid #382029; border-radius: 8px; padding: 9px 12px;
-    transition: all 0.15s; position: relative;
+    width: 158px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 9px;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.14s;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.72);
   }
   .weapon-slot.selected {
-    border-color: var(--crimson-glow);
-    box-shadow: 0 0 16px rgba(230, 57, 70, 0.4);
-    transform: translateY(-3px);
+    border-color: var(--crimson);
+    background: rgba(18, 11, 15, 0.96);
+    box-shadow: 0 0 0 1px rgba(230, 57, 70, 0.35), 0 6px 22px rgba(230, 57, 70, 0.25);
   }
   .slot-key {
-    position: absolute; top: 6px; right: 8px; font-size: 11px;
-    color: var(--muted); font-weight: 800; background: #24141b;
-    padding: 1px 6px; border-radius: 4px;
+    position: absolute; top: 6px; right: 7px;
+    font-size: 10px; font-weight: 800; color: var(--muted);
+    background: #181822; border: 1px solid #292938;
+    padding: 1px 5px; border-radius: 4px;
   }
-  .w-name { font-size: 13px; font-weight: 800; margin-bottom: 2px; }
-  .w-meta { font-size: 11px; color: var(--muted); }
-  .w-curse { font-size: 10px; color: #ff6b81; margin-top: 3px; font-weight: 700; }
-
-  .stats-pill {
-    background: rgba(14, 9, 13, 0.88); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 12px; font-size: 12px;
-    display: flex; gap: 14px; color: var(--muted);
+  .w-name {
+    font-size: 12px; font-weight: 800; padding-right: 22px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .stats-pill b { color: var(--text); }
+  .w-meta { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .w-curse { font-size: 9.5px; color: #ff6b81; margin-top: 2px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Toast Banner */
+  .tr-subrow {
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .icon-actions {
+    display: flex; flex-direction: column; gap: 6px; pointer-events: auto;
+  }
+  .icon-btn {
+    width: 36px; height: 36px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.14s;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+  }
+  .icon-btn:hover, .icon-btn:active { border-color: var(--crimson); background: #171219; }
+  .icon-btn img { width: 18px; height: 18px; opacity: 0.92; }
+
+  #minimapWrap {
+    width: 120px; height: 120px;
+    background: rgba(6, 6, 9, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.78);
+  }
+  #minimapCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+
+  /* ===================== MOBILE / TOUCH CONTROLS ===================== */
+  #mobileControls {
+    position: fixed; inset: 0; pointer-events: none;
+    z-index: 12; display: none;
+  }
+  /* BOTTOM-LEFT: MOVEMENT JOYSTICK (Kenney Mobile Controls) */
+  #joyZone {
+    position: absolute;
+    left: max(18px, env(safe-area-inset-left));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    width: 136px; height: 136px;
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+  }
+  #joyBase {
+    width: 124px; height: 124px;
+    border-radius: 50%;
+    background: rgba(8, 8, 12, 0.68);
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.75), 0 6px 22px rgba(0, 0, 0, 0.6);
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #joyBaseImg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0.35; pointer-events: none;
+  }
+  #joyNub {
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    background: rgba(20, 20, 28, 0.92);
+    border: 2px solid rgba(230, 57, 70, 0.8);
+    box-shadow: 0 0 14px rgba(230, 57, 70, 0.35);
+    display: flex; align-items: center; justify-content: center;
+    transform: translate(0px, 0px);
+    pointer-events: none;
+  }
+  #joyNub img { width: 42px; height: 42px; opacity: 0.75; }
+
+  /* BOTTOM-RIGHT: AIM/FIRE PAD + DASH + INTERACT */
+  .touch-br {
+    position: absolute;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    display: flex; align-items: flex-end; gap: 12px;
+    pointer-events: none;
+  }
+  .touch-side-col {
+    display: flex; flex-direction: column; gap: 10px;
+    pointer-events: auto;
+  }
+  .touch-btn {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: rgba(10, 10, 14, 0.86);
+    border: 2px solid #2e2e3d;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; cursor: pointer; touch-action: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+    transition: transform 0.08s, border-color 0.14s;
+  }
+  .touch-btn:active { transform: scale(0.92); }
+  .touch-btn img { width: 24px; height: 24px; pointer-events: none; }
+  .touch-btn span {
+    font-size: 9px; font-weight: 800; color: var(--muted);
+    margin-top: 1px; letter-spacing: 0.3px;
+  }
+  #btnTouchInteract {
+    border-color: #3a3a4a; opacity: 0.55;
+  }
+  #btnTouchInteract.ready {
+    border-color: var(--gold); opacity: 1;
+    background: rgba(245, 197, 66, 0.16);
+    box-shadow: 0 0 18px rgba(245, 197, 66, 0.45);
+  }
+  #btnTouchDash.cd { opacity: 0.48; border-color: #242430; }
+
+  /* Twin-stick Aim + Fire Pad */
+  #firePad {
+    width: 108px; height: 108px; border-radius: 50%;
+    background: rgba(16, 8, 11, 0.84);
+    border: 2px solid rgba(230, 57, 70, 0.75);
+    box-shadow: inset 0 0 20px rgba(230, 57, 70, 0.2), 0 6px 24px rgba(0, 0, 0, 0.75);
+    pointer-events: auto; touch-action: none;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  #firePadNub {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: radial-gradient(circle, #e63946, #9b111e);
+    border: 2px solid #ff8fa3;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 16px rgba(230, 57, 70, 0.55);
+    pointer-events: none;
+  }
+  #firePadNub img { width: 24px; height: 24px; }
+
+  /* Toast & Interact Hint */
   #toast {
-    position: fixed; top: 108px; left: 50%; transform: translateX(-50%);
-    background: rgba(20, 8, 12, 0.95); border: 1px solid var(--crimson);
-    color: #fff; padding: 10px 20px; border-radius: 8px;
-    font-weight: 800; font-size: 14px; letter-spacing: 0.5px;
-    box-shadow: 0 0 24px rgba(230, 57, 70, 0.45);
-    opacity: 0; pointer-events: none; transition: opacity 0.25s;
-    z-index: 20; text-align: center;
+    position: fixed; top: 82px; left: 50%; transform: translateX(-50%);
+    background: rgba(9, 9, 13, 0.95); border: 1px solid var(--crimson);
+    color: #fff; padding: 9px 18px; border-radius: 10px;
+    font-weight: 800; font-size: 13px; letter-spacing: 0.3px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.8), 0 0 18px rgba(230, 57, 70, 0.35);
+    opacity: 0; pointer-events: none; transition: opacity 0.22s;
+    z-index: 25; text-align: center; max-width: 88vw;
   }
   #toast.show { opacity: 1; }
 
-  /* Interaction Prompt */
   #interactHint {
-    position: fixed; bottom: 112px; left: 50%; transform: translateX(-50%);
-    background: rgba(15, 9, 14, 0.94); border: 1px solid var(--gold);
-    color: var(--gold); padding: 7px 16px; border-radius: 999px;
-    font-size: 13px; font-weight: 800; display: none; z-index: 15;
-    box-shadow: 0 0 18px rgba(244, 196, 48, 0.3);
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: rgba(9, 9, 13, 0.94); border: 1px solid var(--gold);
+    color: var(--gold); padding: 7px 15px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; display: none; z-index: 15;
+    box-shadow: 0 0 18px rgba(245, 197, 66, 0.28);
+    pointer-events: auto; cursor: pointer;
   }
 
-  /* Modals */
+  /* ===================== OVERLAYS & MENUS (BLACK + KENNEY SPRITES) ===================== */
   .overlay {
-    position: fixed; inset: 0; background: rgba(7, 4, 6, 0.84);
-    backdrop-filter: blur(6px); display: none;
-    align-items: center; justify-content: center; z-index: 30;
-    padding: 20px;
+    position: fixed; inset: 0;
+    background: rgba(4, 4, 6, 0.82);
+    backdrop-filter: blur(7px);
+    display: none; align-items: center; justify-content: center;
+    z-index: 30; padding: 16px;
   }
   .overlay.open { display: flex; }
-  .modal {
-    background: #140c11; border: 2px solid var(--border);
-    border-radius: 14px; padding: 26px 28px; max-width: 780px; width: 100%;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 40px rgba(230, 57, 70, 0.18);
+
+  .menu-panel {
+    background: var(--panel-solid);
+    border: 1px solid var(--border-hi);
+    border-radius: 16px;
+    padding: 24px 26px;
+    width: min(520px, 95vw);
+    max-height: 92vh; overflow-y: auto;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255,255,255,0.03);
     text-align: center;
+    position: relative;
+  }
+  .menu-panel.wide { width: min(720px, 95vw); }
+
+  .menu-sprites-banner {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-bottom: 10px;
+  }
+  .menu-sprites-banner img {
+    width: 44px; height: 44px;
+    filter: drop-shadow(0 0 10px rgba(230, 57, 70, 0.5));
+  }
+  .menu-sprites-banner img.hero {
+    width: 54px; height: 54px;
+    filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.6));
+  }
+  .kenney-divider {
+    width: 220px; height: 16px; object-fit: contain;
+    opacity: 0.45; margin: 6px auto 14px; display: block;
+    filter: invert(1);
   }
   .title-logo {
-    font-size: clamp(42px, 7vw, 68px); font-weight: 900; letter-spacing: 10px;
-    color: var(--crimson); text-shadow: 0 0 28px rgba(230, 57, 70, 0.75);
-    margin: 0 0 6px;
+    font-size: clamp(38px, 8vw, 60px);
+    font-weight: 900; letter-spacing: 12px; padding-left: 12px;
+    color: var(--text);
+    text-shadow: 0 0 24px rgba(230, 57, 70, 0.75);
+    margin: 0;
   }
   .subtitle {
-    color: var(--muted); font-size: 14px; margin: 0 0 20px;
+    color: var(--muted); font-size: 12.5px; margin: 4px 0 0;
+    letter-spacing: 0.4px;
   }
-  .rules-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 10px; text-align: left; margin-bottom: 22px;
+
+  .menu-btn-stack {
+    display: flex; flex-direction: column; gap: 10px; margin-top: 16px;
   }
-  .rule-card {
-    background: #1c1118; border: 1px solid #351b24; border-radius: 8px;
-    padding: 10px 12px; font-size: 12px; line-height: 1.45; color: #d7c7cd;
+  .m-btn {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; padding: 13px 18px;
+    border-radius: 10px; font-size: 15px; font-weight: 800;
+    letter-spacing: 0.8px; cursor: pointer; transition: all 0.14s;
+    border: 1px solid var(--border-hi);
+    background: var(--panel-2); color: var(--text);
   }
-  .rule-card b { color: #ff758f; display: block; margin-bottom: 3px; font-size: 13px; }
-  .btn-primary {
-    background: linear-gradient(135deg, #b81d2d, #e63946);
-    border: none; color: #fff; font-size: 16px; font-weight: 800;
-    padding: 13px 34px; border-radius: 8px; cursor: pointer;
-    letter-spacing: 1px; box-shadow: 0 6px 22px rgba(230, 57, 70, 0.45);
-    transition: transform 0.12s, filter 0.12s;
+  .m-btn img { width: 20px; height: 20px; }
+  .m-btn:hover { border-color: var(--crimson); background: #19141c; transform: translateY(-1px); }
+  .m-btn.primary {
+    background: linear-gradient(135deg, #a41623, #e63946);
+    border-color: #ff6b81; color: #fff;
+    box-shadow: 0 8px 26px rgba(230, 57, 70, 0.35);
   }
-  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.1); }
-  .btn-secondary {
-    background: #24151d; border: 1px solid var(--border); color: var(--text);
-    font-size: 14px; font-weight: 700; padding: 10px 18px; border-radius: 8px;
-    cursor: pointer; transition: all 0.12s;
+  .m-btn.primary:hover { filter: brightness(1.08); }
+
+  .codex-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px; text-align: left; margin: 14px 0 18px;
   }
-  .btn-secondary:hover { border-color: var(--crimson); background: #2f1a25; }
+  .codex-card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 12px;
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .codex-card img { width: 32px; height: 32px; flex-shrink: 0; }
+  .codex-card b { display: block; font-size: 12.5px; color: #fff; margin-bottom: 3px; }
+  .codex-card p { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+  .setting-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 14px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 700;
+  }
+  .seg-btn {
+    background: #1b1b24; border: 1px solid #323244; color: var(--text);
+    padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 800;
+    cursor: pointer;
+  }
+  .seg-btn.on { border-color: var(--crimson); background: rgba(230, 57, 70, 0.2); color: #fff; }
 
   /* Upgrade Cards */
   .cards-row {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 18px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px;
   }
-  @media (max-width: 680px) { .cards-row { grid-template-columns: 1fr; } }
   .upgrade-card {
-    background: #1b1017; border: 2px solid #3f202c; border-radius: 10px;
-    padding: 16px 14px; cursor: pointer; text-align: left;
-    transition: all 0.15s; display: flex; flex-direction: column; gap: 8px;
+    background: var(--panel-2); border: 1px solid var(--border-hi);
+    border-radius: 12px; padding: 14px 12px; cursor: pointer; text-align: left;
+    transition: all 0.14s; display: flex; flex-direction: column; gap: 6px;
   }
-  .upgrade-card:hover {
-    border-color: var(--gold); transform: translateY(-4px);
-    box-shadow: 0 10px 26px rgba(244, 196, 48, 0.22);
+  .upgrade-card:hover, .upgrade-card:active {
+    border-color: var(--gold); background: #18161d; transform: translateY(-2px);
   }
-  .up-icon { font-size: 26px; }
-  .up-title { font-size: 15px; font-weight: 800; color: #fff; }
-  .up-desc { font-size: 12px; color: #cbb9c0; line-height: 1.4; }
+  .up-icon { font-size: 24px; }
+  .up-title { font-size: 14px; font-weight: 800; color: #fff; }
+  .up-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
 
   /* Loot Modal */
   .loot-box {
-    background: #1b1017; border: 2px solid var(--gold); border-radius: 10px;
-    padding: 16px; margin: 14px 0 18px; text-align: left;
+    background: var(--panel-2); border: 1px solid var(--gold);
+    border-radius: 12px; padding: 14px; margin: 14px 0 16px; text-align: left;
   }
-  .loot-actions {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
-  }
+  .loot-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .loot-actions .m-btn { width: auto; padding: 10px 16px; font-size: 13px; }
+
   .rarity-common { color: #cbd5e1; }
   .rarity-rare { color: #38bdf8; }
   .rarity-epic { color: #c084fc; }
   .rarity-legendary { color: #facc15; }
-  .rarity-demonic { color: #ff4d6d; text-shadow: 0 0 10px rgba(255,77,109,0.6); }
+  .rarity-demonic { color: #ff4d6d; text-shadow: 0 0 10px rgba(255,77,109,0.55); }
+
+  @media (max-width: 720px) {
+    .weapon-slot { width: 124px; padding: 6px 7px; }
+    .w-name { font-size: 11px; }
+    .w-meta { font-size: 9.5px; }
+    #minimapWrap { width: 92px; height: 92px; }
+    .hud-tl { width: 175px; }
+    .memoir-pip { width: 20px; height: 20px; font-size: 10px; }
+    .cards-row { grid-template-columns: 1fr; }
+    #bossBarWrap { top: 106px; width: 78vw; }
+    #interactHint { bottom: 162px; }
+  }
 </style>
 </head>
 <body>
 
 <canvas id="gameCanvas"></canvas>
 
-<!-- HUD -->
+<!-- ===================== IN-GAME HUD ===================== -->
 <div id="hud">
-  <div class="hud-top">
-    <div class="hud-left">
-      <div class="bar-wrap">
-        <div class="bar-label">
-          <span style="color:#ff6b81">❤ ЗДОРОВЬЕ</span>
-          <span id="hpText">100 / 100</span>
-        </div>
-        <div class="bar-track"><div id="hpFill" class="bar-fill"></div></div>
+  <!-- TOP-LEFT: HP, XP, Memoirs -->
+  <div class="hud-tl">
+    <div class="dark-box">
+      <div class="bar-row">
+        <span style="color:#ff5c77">❤ ХП</span>
+        <span id="hpText">100 / 100</span>
       </div>
-      <div class="bar-wrap">
-        <div class="bar-label">
-          <span style="color:#b794f4">★ УРОВЕНЬ <span id="lvlText">1</span></span>
-          <span id="xpText">0 / 35 XP</span>
-        </div>
-        <div class="bar-track"><div id="xpFill" class="bar-fill"></div></div>
+      <div class="bar-track"><div id="hpFill" class="bar-fill"></div></div>
+      <div class="bar-row" style="margin-top:6px;">
+        <span style="color:#a78bfa">★ УР. <span id="lvlText">1</span></span>
+        <span id="xpText">0 / 35</span>
       </div>
-      <div class="memoir-tracker">
-        <span style="font-size:11px;font-weight:800;color:var(--muted);margin-right:4px;">МЕМУАРЫ:</span>
+      <div class="bar-track"><div id="xpFill" class="bar-fill"></div></div>
+    </div>
+
+    <div class="dark-box memoir-row">
+      <span style="font-size:10px;font-weight:800;color:var(--muted);">МЕМУАРЫ</span>
+      <div class="memoir-pips">
         <div class="memoir-pip active" id="mpip-1">I</div>
         <div class="memoir-pip" id="mpip-2">II</div>
         <div class="memoir-pip" id="mpip-3">III</div>
@@ -293,43 +491,81 @@
       </div>
     </div>
 
-    <div id="bossBarWrap">
-      <div id="bossName">БОСС</div>
-      <div id="bossHpTrack"><div id="bossHpFill"></div></div>
-      <div id="ritualProgress">Ритуал мемуара: убейте босса и зарядите алтарь (0%)</div>
-    </div>
-
-    <div class="hud-right">
-      <div id="minimapWrap">
-        <canvas id="minimapCanvas" width="160" height="160"></canvas>
-      </div>
-      <div class="mini-controls">
-        <button class="mini-btn" id="btnMute">🔊 Blip8</button>
-        <button class="mini-btn" id="btnPause">⏸ Пауза</button>
-      </div>
+    <div class="dark-box mini-stats">
+      <span>Убито: <b id="killCount">0</b></span>
+      <span>Угроза: <b id="threatLvl">I</b></span>
+      <span>Рывок: <b id="dashStatus" style="color:#4ade80">ОК</b></span>
     </div>
   </div>
 
-  <div class="hud-bottom">
+  <!-- TOP-CENTER: BOSS BAR -->
+  <div id="bossBarWrap">
+    <div id="bossName">БОСС</div>
+    <div id="bossHpTrack"><div id="bossHpFill"></div></div>
+    <div id="ritualProgress">Зарядка мемуара: 0%</div>
+  </div>
+
+  <!-- TOP-RIGHT: WEAPON SLOTS + MINIMAP + MENU BUTTONS -->
+  <div class="hud-tr">
     <div class="weapon-slots">
       <div class="weapon-slot selected" id="slot-0">
         <span class="slot-key">1</span>
         <div class="w-name" id="slot0-name">Обычный пистолет</div>
-        <div class="w-meta" id="slot0-meta">Урон: 18 • Скорость: 2.8/с</div>
+        <div class="w-meta" id="slot0-meta">18 ур • 2.8/с</div>
         <div class="w-curse" id="slot0-curse"></div>
       </div>
       <div class="weapon-slot" id="slot-1">
         <span class="slot-key">2</span>
         <div class="w-name" id="slot1-name" style="color:var(--muted)">Пустой слот</div>
-        <div class="w-meta" id="slot1-meta">Найдите сундук на арене</div>
+        <div class="w-meta" id="slot1-meta">Ищите сундук</div>
         <div class="w-curse" id="slot1-curse"></div>
       </div>
     </div>
 
-    <div class="stats-pill">
-      <span>Убито: <b id="killCount">0</b></span>
-      <span>Угроза: <b id="threatLvl">I</b></span>
-      <span>Рывок: <b id="dashStatus" style="color:#4ade80">ГОТОВ</b></span>
+    <div class="tr-subrow">
+      <div class="icon-actions">
+        <button class="icon-btn" id="btnPause" title="Меню / Пауза">
+          <img data-kenney="icons/Game%20Icons/White/2x/pause.png" alt="Пауза" />
+        </button>
+        <button class="icon-btn" id="btnMute" title="Звук Blip8">
+          <img id="muteIcon" data-kenney="icons/Game%20Icons/White/2x/audioOn.png" alt="Звук" />
+        </button>
+      </div>
+      <div id="minimapWrap">
+        <canvas id="minimapCanvas" width="128" height="128"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MOBILE CONTROLS (LEFT JOYSTICK + RIGHT COMBAT) ===================== -->
+<div id="mobileControls">
+  <!-- BOTTOM-LEFT: VIRTUAL JOYSTICK -->
+  <div id="joyZone">
+    <div id="joyBase">
+      <img id="joyBaseImg" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/joystick_circle_pad_a.png" alt="" />
+      <div id="joyNub">
+        <img data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/joystick_circle_nub_a.png" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM-RIGHT: INTERACT + DASH + FIRE/AIM STICK -->
+  <div class="touch-br">
+    <div class="touch-side-col">
+      <div class="touch-btn" id="btnTouchInteract">
+        <img data-kenney="icons/Game%20Icons/White/2x/exclamation.png" alt="E" />
+        <span>АЛТАРЬ</span>
+      </div>
+      <div class="touch-btn" id="btnTouchDash">
+        <img data-kenney="icons/Game%20Icons/White/2x/fastForward.png" alt="Рывок" />
+        <span>РЫВОК</span>
+      </div>
+    </div>
+    <div id="firePad">
+      <div id="firePadNub">
+        <img data-kenney="icons/Game%20Icons/White/2x/target.png" alt="Огонь" />
+      </div>
     </div>
   </div>
 </div>
@@ -337,62 +573,162 @@
 <div id="toast"></div>
 <div id="interactHint">[E] Взаимодействовать</div>
 
-<!-- Start Screen -->
-<div class="overlay open" id="startOverlay">
-  <div class="modal">
+<!-- ===================== MAIN MENU (KENNEY SPRITES) ===================== -->
+<div class="overlay open" id="mainMenuOverlay">
+  <div class="menu-panel" id="menuHome">
+    <div class="menu-sprites-banner">
+      <img class="px-img" data-kenney="2d/Rune%20Pack/Blue/Slab/runeBlue_slab_001.png" alt="" />
+      <img class="px-img" data-kenney="2d/Tiny%20Dungeon/Tiles/tile_0121.png" alt="" />
+      <img class="px-img hero" data-kenney="2d/Tiny%20Dungeon/Tiles/tile_0098.png" alt="" />
+      <img class="px-img" data-kenney="2d/Tiny%20Dungeon/Tiles/tile_0111.png" alt="" />
+      <img class="px-img" data-kenney="2d/Tiny%20Dungeon/Tiles/tile_0089.png" alt="" />
+    </div>
     <h1 class="title-logo">CURSE</h1>
-    <p class="subtitle">Демонический 2D Roguelite с видом сверху • Спрайты Kenney • Звук Blip8</p>
-    <div class="rules-grid">
-      <div class="rule-card">
-        <b>🔮 5 Мемуаров по порядку</b>
-        Найдите и зарядите 5 светящихся мемуаров строго от I до V. Каждый призывает уникального Босса и усиливает орды демонов.
+    <p class="subtitle">Демонический пиксельный 2D Roguelite • Kenney + Blip8</p>
+    <img class="kenney-divider" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
+
+    <div class="menu-btn-stack">
+      <button class="m-btn primary" id="btnStart">
+        <img data-kenney="icons/Game%20Icons/White/2x/right.png" alt="" />
+        НАЧАТЬ ЗАБЕГ
+      </button>
+      <button class="m-btn" id="btnOpenCodex">
+        <img data-kenney="icons/Game%20Icons/White/2x/information.png" alt="" />
+        КОДЕКС И ПРАВИЛА
+      </button>
+      <button class="m-btn" id="btnOpenSettings">
+        <img data-kenney="icons/Game%20Icons/White/2x/gear.png" alt="" />
+        НАСТРОЙКИ И УПРАВЛЕНИЕ
+      </button>
+    </div>
+  </div>
+
+  <!-- CODEX SUBMENU -->
+  <div class="menu-panel wide" id="menuCodex" style="display:none;">
+    <h2 style="margin:0;letter-spacing:2px;">КОДЕКС CURSE</h2>
+    <img class="kenney-divider" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
+    <div class="codex-grid">
+      <div class="codex-card">
+        <img class="px-img" data-kenney="2d/Rune%20Pack/Blue/Slab/runeBlue_slab_011.png" alt="" />
+        <div>
+          <b>5 Мемуаров (I → V)</b>
+          <p>Светящиеся рунные плиты. Активируйте строго по порядку: каждый мемуар призывает своего босса и усиливает орды.</p>
+        </div>
       </div>
-      <div class="rule-card">
-        <b>⚠ Фейковые мемуары</b>
-        На арене есть ложные плиты — они <u>не подсвечиваются</u>. Попытка активировать фейк вызовет засаду!
+      <div class="codex-card">
+        <img class="px-img" data-kenney="2d/Rune%20Pack/Grey/Slab/runeGrey_slab_007.png" alt="" />
+        <div>
+          <b>Фейковые мемуары</b>
+          <p>Серые плиты без свечения. Попытка их активировать запустит проклятую засаду монстров.</p>
+        </div>
       </div>
-      <div class="rule-card">
-        <b>🔫 Оружие, редкость и проклятья</b>
-        2 слота (только огнестрел и магия). Открывайте сундуки: ПП, Дробовик (сильнее вблизи), Снайперка, Адский Посох, Гримуар.
+      <div class="codex-card">
+        <img class="px-img" data-kenney="2d/Tiny%20Dungeon/Tiles/tile_0089.png" alt="" />
+        <div>
+          <b>Сундуки, редкость и проклятья</b>
+          <p>2 слота в правом верхнем углу. Выбивайте ПП, Дробовик (макс. урон вблизи), Снайперку, Посох и Гримуар.</p>
+        </div>
       </div>
-      <div class="rule-card">
-        <b>⌨ Управление</b>
-        WASD — движение • Мышь / ЛКМ — огонь • Пробел — рывок • E — алтарь / сундук • 1 / 2 / Q — смена оружия.
+      <div class="codex-card">
+        <img class="px-img" data-kenney="icons/Game%20Icons/White/2x/gamepad.png" alt="" />
+        <div>
+          <b>Телефон и ПК</b>
+          <p>Телефон: джойстик слева, огонь/прицел и рывок справа, тап по слотам сверху. ПК: WASD, ЛКМ, Пробел, E, 1/2.</p>
+        </div>
       </div>
     </div>
-    <button class="btn-primary" id="btnStart">НАЧАТЬ ЗАБЕГ</button>
+    <button class="m-btn" id="btnCodexBack">
+      <img data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
+      НАЗАД В МЕНЮ
+    </button>
+  </div>
+
+  <!-- SETTINGS SUBMENU -->
+  <div class="menu-panel" id="menuSettings" style="display:none;">
+    <h2 style="margin:0;letter-spacing:2px;">НАСТРОЙКИ</h2>
+    <img class="kenney-divider" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
+    <div class="setting-row">
+      <span>Звук 8-bit (Blip8)</span>
+      <button class="seg-btn on" id="setSound">ВКЛ</button>
+    </div>
+    <div class="setting-row">
+      <span>Джойстик и кнопки на экране</span>
+      <button class="seg-btn on" id="setMobileUI">ВСЕГДА</button>
+    </div>
+    <div class="setting-row">
+      <span>Авто-прицел при тапе по Огню</span>
+      <button class="seg-btn on" id="setAutoAim">ВКЛ</button>
+    </div>
+    <button class="m-btn" id="btnSettingsBack" style="margin-top:10px;">
+      <img data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
+      НАЗАД В МЕНЮ
+    </button>
   </div>
 </div>
 
-<!-- Level Up Modal -->
+<!-- ===================== PAUSE MENU ===================== -->
+<div class="overlay" id="pauseOverlay">
+  <div class="menu-panel" style="max-width:400px;">
+    <h2 style="margin:0;letter-spacing:3px;">ПАУЗА</h2>
+    <img class="kenney-divider" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
+    <div class="menu-btn-stack">
+      <button class="m-btn primary" id="btnResume">
+        <img data-kenney="icons/Game%20Icons/White/2x/right.png" alt="" />
+        ПРОДОЛЖИТЬ
+      </button>
+      <button class="m-btn" id="btnPauseRestart">
+        <img data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
+        НАЧАТЬ ЗАНОВО
+      </button>
+      <button class="m-btn" id="btnToMainMenu">
+        <img data-kenney="icons/Game%20Icons/White/2x/home.png" alt="" />
+        ГЛАВНОЕ МЕНЮ
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== LEVEL UP MODAL ===================== -->
 <div class="overlay" id="levelOverlay">
-  <div class="modal">
-    <h2 style="margin:0;color:var(--gold);letter-spacing:2px;">★ НОВЫЙ УРОВЕНЬ!</h2>
-    <p class="subtitle" style="margin-bottom:4px;">Выберите 1 из 3 улучшений</p>
+  <div class="menu-panel wide">
+    <h2 style="margin:0;color:var(--gold);letter-spacing:2px;">★ НОВЫЙ УРОВЕНЬ</h2>
+    <p class="subtitle">Выберите 1 из 3 улучшений</p>
     <div class="cards-row" id="upgradeCards"></div>
   </div>
 </div>
 
-<!-- Chest Loot Modal -->
+<!-- ===================== CHEST LOOT MODAL ===================== -->
 <div class="overlay" id="lootOverlay">
-  <div class="modal" style="max-width:520px;">
-    <h2 style="margin:0;color:var(--gold);letter-spacing:1.5px;">🗝 СУНДУК ОТКРЫТ</h2>
+  <div class="menu-panel" style="max-width:480px;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+      <img class="px-img" style="width:34px;height:34px;" data-kenney="2d/Tiny%20Dungeon/Tiles/tile_0091.png" alt="" />
+      <h2 style="margin:0;color:var(--gold);letter-spacing:1.5px;">СУНДУК ОТКРЫТ</h2>
+    </div>
     <div class="loot-box" id="lootDetails"></div>
     <div class="loot-actions">
-      <button class="btn-primary" id="btnEquip0" style="padding:10px 18px;font-size:13px;">В слот 1</button>
-      <button class="btn-primary" id="btnEquip1" style="padding:10px 18px;font-size:13px;background:linear-gradient(135deg,#4f46e5,#7c3aed);">В слот 2</button>
-      <button class="btn-secondary" id="btnLeaveLoot">Оставить</button>
+      <button class="m-btn primary" id="btnEquip0">В слот 1</button>
+      <button class="m-btn" id="btnEquip1" style="border-color:#8b5cf6;">В слот 2</button>
+      <button class="m-btn" id="btnLeaveLoot">Оставить</button>
     </div>
   </div>
 </div>
 
-<!-- End Screen -->
+<!-- ===================== END SCREEN ===================== -->
 <div class="overlay" id="endOverlay">
-  <div class="modal" style="max-width:480px;">
-    <h1 id="endTitle" style="margin:0 0 8px;font-size:40px;letter-spacing:4px;">ПОРАЖЕНИЕ</h1>
+  <div class="menu-panel" style="max-width:440px;">
+    <h1 id="endTitle" style="margin:0 0 6px;font-size:36px;letter-spacing:4px;">ПОРАЖЕНИЕ</h1>
     <p id="endDesc" class="subtitle"></p>
     <div class="loot-box" id="endStats" style="border-color:var(--border);text-align:center;"></div>
-    <button class="btn-primary" id="btnRestart">НОВЫЙ ЗАБЕГ</button>
+    <div class="menu-btn-stack">
+      <button class="m-btn primary" id="btnRestart">
+        <img data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
+        НОВЫЙ ЗАБЕГ
+      </button>
+      <button class="m-btn" id="btnEndMainMenu">
+        <img data-kenney="icons/Game%20Icons/White/2x/home.png" alt="" />
+        ГЛАВНОЕ МЕНЮ
+      </button>
+    </div>
   </div>
 </div>
 
@@ -400,8 +736,14 @@
 (() => {
   'use strict';
 
+  // Populate all Kenney UI & Menu sprite images dynamically
+  const KENNEY_RAW = 'https://raw.githubusercontent.com/shorepine/kenney/main';
+  document.querySelectorAll('img[data-kenney]').forEach(img => {
+    img.src = `${KENNEY_RAW}/${img.dataset.kenney}`;
+  });
+
   // =========================================================================
-  // 1. BLIP8-STYLE 8-BIT CHIPTUNE WEBAUDIO ENGINE (inspired by sindriax/blip8)
+  // 1. BLIP8-STYLE 8-BIT CHIPTUNE WEBAUDIO ENGINE (sindriax/blip8)
   // =========================================================================
   class Blip8Audio {
     constructor() {
@@ -467,107 +809,85 @@
       src.start(t);
       src.stop(t + dur + 0.01);
     }
-    // Blip8 Game SFX Recipes
-    shootPistol() {
-      this.tone({ type: 'square', f0: 520, f1: 140, dur: 0.08, vol: 0.11 });
-      this.noise({ dur: 0.05, vol: 0.08, freq: 2400 });
-    }
-    shootSMG() {
-      this.tone({ type: 'square', f0: 660, f1: 220, dur: 0.055, vol: 0.09 });
-      this.noise({ dur: 0.035, vol: 0.07, freq: 3000 });
-    }
-    shootShotgun() {
-      this.tone({ type: 'sawtooth', f0: 210, f1: 55, dur: 0.16, vol: 0.16 });
-      this.noise({ dur: 0.17, vol: 0.19, freq: 950 });
-    }
-    shootSniper() {
-      this.tone({ type: 'sawtooth', f0: 980, f1: 90, dur: 0.24, vol: 0.17 });
-      this.noise({ dur: 0.14, vol: 0.15, freq: 1800 });
-    }
-    shootMagic() {
-      this.tone({ type: 'triangle', f0: 780, f1: 310, dur: 0.14, vol: 0.15 });
-      this.tone({ type: 'square', f0: 1180, f1: 620, dur: 0.09, vol: 0.07, delay: 0.02 });
-    }
-    hit() {
-      this.tone({ type: 'square', f0: 280, f1: 110, dur: 0.05, vol: 0.08 });
-    }
-    kill() {
-      this.tone({ type: 'sawtooth', f0: 220, f1: 60, dur: 0.12, vol: 0.11 });
-      this.noise({ dur: 0.08, vol: 0.09, freq: 1100 });
-    }
-    playerHurt() {
-      this.tone({ type: 'sawtooth', f0: 180, f1: 55, dur: 0.2, vol: 0.18 });
-      this.noise({ dur: 0.12, vol: 0.14, freq: 700 });
-    }
-    dash() {
-      this.tone({ type: 'triangle', f0: 240, f1: 620, dur: 0.1, vol: 0.12 });
-    }
-    xp() {
-      this.tone({ type: 'square', f0: 740, f1: 1040, dur: 0.055, vol: 0.07 });
-    }
-    chest() {
-      [523, 659, 784, 1046].forEach((f, i) =>
-        this.tone({ type: 'square', f0: f, f1: f, dur: 0.09, vol: 0.11, delay: i * 0.06 })
-      );
-    }
-    levelUp() {
-      [440, 554, 659, 880, 1108].forEach((f, i) =>
-        this.tone({ type: 'square', f0: f, f1: f, dur: 0.11, vol: 0.12, delay: i * 0.065 })
-      );
-    }
+    uiClick()      { this.tone({ type: 'square', f0: 620, f1: 880, dur: 0.05, vol: 0.08 }); }
+    shootPistol()  { this.tone({ type: 'square', f0: 520, f1: 140, dur: 0.08, vol: 0.11 }); this.noise({ dur: 0.05, vol: 0.08, freq: 2400 }); }
+    shootSMG()     { this.tone({ type: 'square', f0: 660, f1: 220, dur: 0.055, vol: 0.09 }); this.noise({ dur: 0.035, vol: 0.07, freq: 3000 }); }
+    shootShotgun() { this.tone({ type: 'sawtooth', f0: 210, f1: 55, dur: 0.16, vol: 0.16 }); this.noise({ dur: 0.17, vol: 0.19, freq: 950 }); }
+    shootSniper()  { this.tone({ type: 'sawtooth', f0: 980, f1: 90, dur: 0.24, vol: 0.17 }); this.noise({ dur: 0.14, vol: 0.15, freq: 1800 }); }
+    shootMagic()   { this.tone({ type: 'triangle', f0: 780, f1: 310, dur: 0.14, vol: 0.15 }); this.tone({ type: 'square', f0: 1180, f1: 620, dur: 0.09, vol: 0.07, delay: 0.02 }); }
+    hit()          { this.tone({ type: 'square', f0: 280, f1: 110, dur: 0.05, vol: 0.08 }); }
+    kill()         { this.tone({ type: 'sawtooth', f0: 220, f1: 60, dur: 0.12, vol: 0.11 }); this.noise({ dur: 0.08, vol: 0.09, freq: 1100 }); }
+    playerHurt()   { this.tone({ type: 'sawtooth', f0: 180, f1: 55, dur: 0.2, vol: 0.18 }); this.noise({ dur: 0.12, vol: 0.14, freq: 700 }); }
+    dash()         { this.tone({ type: 'triangle', f0: 240, f1: 620, dur: 0.1, vol: 0.12 }); }
+    xp()           { this.tone({ type: 'square', f0: 740, f1: 1040, dur: 0.055, vol: 0.07 }); }
+    chest()        { [523, 659, 784, 1046].forEach((f, i) => this.tone({ type: 'square', f0: f, f1: f, dur: 0.09, vol: 0.11, delay: i * 0.06 })); }
+    levelUp()      { [440, 554, 659, 880, 1108].forEach((f, i) => this.tone({ type: 'square', f0: f, f1: f, dur: 0.11, vol: 0.12, delay: i * 0.065 })); }
     memoirActivate() {
-      [140, 180, 220, 330].forEach((f, i) =>
-        this.tone({ type: 'sawtooth', f0: f, f1: f * 0.85, dur: 0.22, vol: 0.15, delay: i * 0.09 })
-      );
+      [140, 180, 220, 330].forEach((f, i) => this.tone({ type: 'sawtooth', f0: f, f1: f * 0.85, dur: 0.22, vol: 0.15, delay: i * 0.09 }));
       this.noise({ dur: 0.35, vol: 0.16, freq: 500, delay: 0.1 });
     }
-    fakeTrap() {
-      this.tone({ type: 'sawtooth', f0: 310, f1: 75, dur: 0.32, vol: 0.18 });
-      this.noise({ dur: 0.25, vol: 0.18, freq: 800 });
-    }
-    memoirDone() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) =>
-        this.tone({ type: 'triangle', f0: f, f1: f, dur: 0.16, vol: 0.16, delay: i * 0.07 })
-      );
-    }
-    bossShoot() {
-      this.tone({ type: 'sawtooth', f0: 260, f1: 120, dur: 0.1, vol: 0.08 });
-    }
+    fakeTrap()     { this.tone({ type: 'sawtooth', f0: 310, f1: 75, dur: 0.32, vol: 0.18 }); this.noise({ dur: 0.25, vol: 0.18, freq: 800 }); }
+    memoirDone()   { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone({ type: 'triangle', f0: f, f1: f, dur: 0.16, vol: 0.16, delay: i * 0.07 })); }
+    bossShoot()    { this.tone({ type: 'sawtooth', f0: 260, f1: 120, dur: 0.1, vol: 0.08 }); }
   }
   const sfx = new Blip8Audio();
 
   // =========================================================================
-  // 2. KENNEY GITHUB SPRITE LOADER (shorepine/kenney CC0) + PROCEDURAL FALLBACK
+  // 2. KENNEY GITHUB SPRITES (shorepine/kenney CC0)
   // =========================================================================
-  const KENNEY_BASE = 'https://raw.githubusercontent.com/shorepine/kenney/main/2d';
+  const KENNEY_2D = `${KENNEY_RAW}/2d`;
+  const ICON_BASE = `${KENNEY_RAW}/icons/Game%20Icons/White/2x`;
+
   const SPRITE_URLS = {
-    player:    `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0098.png`,
-    imp:       `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0121.png`,
-    skeleton:  `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0109.png`,
-    brute:     `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0111.png`,
-    wraith:    `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0122.png`,
-    cultist:   `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0110.png`,
-    boss1:     `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0111.png`,
-    boss2:     `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0121.png`,
-    boss3:     `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0109.png`,
-    boss4:     `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0122.png`,
-    boss5:     `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0123.png`,
-    chestClosed: `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0089.png`,
-    chestOpen:   `${KENNEY_BASE}/Tiny%20Dungeon/Tiles/tile_0091.png`,
-    rune1:     `${KENNEY_BASE}/Rune%20Pack/Blue/Slab/runeBlue_slab_001.png`,
-    rune2:     `${KENNEY_BASE}/Rune%20Pack/Blue/Slab/runeBlue_slab_005.png`,
-    rune3:     `${KENNEY_BASE}/Rune%20Pack/Blue/Slab/runeBlue_slab_011.png`,
-    rune4:     `${KENNEY_BASE}/Rune%20Pack/Blue/Slab/runeBlue_slab_018.png`,
-    rune5:     `${KENNEY_BASE}/Rune%20Pack/Blue/Slab/runeBlue_slab_027.png`,
-    fakeRune:  `${KENNEY_BASE}/Rune%20Pack/Grey/Slab/runeGrey_slab_007.png`,
+    player:      `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0098.png`,
+    imp:         `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0121.png`,
+    skeleton:    `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0109.png`,
+    brute:       `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0111.png`,
+    wraith:      `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0122.png`,
+    cultist:     `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0110.png`,
+    boss1:       `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0111.png`,
+    boss2:       `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0121.png`,
+    boss3:       `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0109.png`,
+    boss4:       `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0122.png`,
+    boss5:       `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0123.png`,
+    chestClosed: `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0089.png`,
+    chestOpen:   `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0091.png`,
+    floor0:      `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0048.png`,
+    floor1:      `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0049.png`,
+    floor2:      `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0050.png`,
+    floor3:      `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0051.png`,
+    wallBrick:   `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0014.png`,
+    wallTop:     `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0040.png`,
+    pillarProp:  `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0026.png`,
+    crateProp:   `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0063.png`,
+    barrelProp:  `${KENNEY_2D}/Tiny%20Dungeon/Tiles/tile_0082.png`,
+    rune1:       `${KENNEY_2D}/Rune%20Pack/Blue/Slab/runeBlue_slab_001.png`,
+    rune2:       `${KENNEY_2D}/Rune%20Pack/Blue/Slab/runeBlue_slab_005.png`,
+    rune3:       `${KENNEY_2D}/Rune%20Pack/Blue/Slab/runeBlue_slab_011.png`,
+    rune4:       `${KENNEY_2D}/Rune%20Pack/Blue/Slab/runeBlue_slab_018.png`,
+    rune5:       `${KENNEY_2D}/Rune%20Pack/Blue/Slab/runeBlue_slab_027.png`,
+    fakeRune:    `${KENNEY_2D}/Rune%20Pack/Grey/Slab/runeGrey_slab_007.png`,
   };
 
   const sprites = {};
+  let mapTilesReady = false;
+  let loadedTileCount = 0;
+  const tileKeys = ['floor0', 'floor1', 'floor2', 'floor3', 'wallBrick', 'wallTop', 'pillarProp'];
+
   for (const [key, url] of Object.entries(SPRITE_URLS)) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.loaded = false;
-    img.onload = () => { img.loaded = true; };
+    img.onload = () => {
+      img.loaded = true;
+      if (tileKeys.includes(key)) {
+        loadedTileCount++;
+        if (loadedTileCount >= 4 && !mapTilesReady) {
+          mapTilesReady = true;
+          buildPixelMapCache();
+        }
+      }
+    };
     img.src = url;
     sprites[key] = img;
   }
@@ -576,19 +896,19 @@
   // 3. WEAPONS, RARITIES, CURSES & UPGRADES
   // =========================================================================
   const RARITIES = [
-    { id: 'common',    name: 'Обычное',     cls: 'rarity-common',    color: '#cbd5e1', mult: 1.0,  weight: 34, curseChance: 0.15 },
-    { id: 'rare',      name: 'Редкое',      cls: 'rarity-rare',      color: '#38bdf8', mult: 1.25, weight: 30, curseChance: 0.30 },
-    { id: 'epic',      name: 'Эпическое',   cls: 'rarity-epic',      color: '#c084fc', mult: 1.55, weight: 20, curseChance: 0.50 },
-    { id: 'legendary', name: 'Легендарное', cls: 'rarity-legendary', color: '#facc15', mult: 1.90, weight: 11, curseChance: 0.70 },
-    { id: 'demonic',   name: 'Демоническое',cls: 'rarity-demonic',   color: '#ff4d6d', mult: 2.35, weight: 5,  curseChance: 1.00 },
+    { id: 'common',    name: 'Обычное',      cls: 'rarity-common',    color: '#cbd5e1', mult: 1.0,  weight: 34, curseChance: 0.15 },
+    { id: 'rare',      name: 'Редкое',       cls: 'rarity-rare',      color: '#38bdf8', mult: 1.25, weight: 30, curseChance: 0.30 },
+    { id: 'epic',      name: 'Эпическое',    cls: 'rarity-epic',      color: '#c084fc', mult: 1.55, weight: 20, curseChance: 0.50 },
+    { id: 'legendary', name: 'Легендарное',  cls: 'rarity-legendary', color: '#facc15', mult: 1.90, weight: 11, curseChance: 0.70 },
+    { id: 'demonic',   name: 'Демоническое', cls: 'rarity-demonic',   color: '#ff4d6d', mult: 2.35, weight: 5,  curseChance: 1.00 },
   ];
 
   const CURSES = [
-    { id: 'blood',   name: 'Проклятье Крови',    desc: '+35% урона, но -1 ХП каждые 8 выстрелов', dmgMult: 1.35, selfHurtEvery: 8 },
-    { id: 'heavy',   name: 'Проклятье Тяжести',  desc: '+45% урона, но -14% скорости бега',       dmgMult: 1.45, speedMult: 0.86 },
-    { id: 'chaos',   name: 'Проклятье Хаоса',    desc: '+38% скорострельности, но +10° разброс',  rateMult: 1.38, extraSpread: 0.17 },
-    { id: 'fragile', name: 'Проклятье Хрупкости',desc: '+55% крит. урона, но +20% входящего урона', critDmgAdd: 0.55, takenMult: 1.20 },
-    { id: 'greed',   name: 'Проклятье Жадности', desc: '+45% опыта с врагов, но -10% урона пули', xpMult: 1.45, dmgMult: 0.90 },
+    { id: 'blood',   name: 'Проклятье Крови',     desc: '+35% урона, но -1 ХП каждые 8 выстрелов',   dmgMult: 1.35, selfHurtEvery: 8 },
+    { id: 'heavy',   name: 'Проклятье Тяжести',   desc: '+45% урона, но -14% скорости бега',         dmgMult: 1.45, speedMult: 0.86 },
+    { id: 'chaos',   name: 'Проклятье Хаоса',     desc: '+38% скорострельности, но +10° разброс',    rateMult: 1.38, extraSpread: 0.17 },
+    { id: 'fragile', name: 'Проклятье Хрупкости', desc: '+55% крит. урона, но +20% входящего урона', critDmgAdd: 0.55, takenMult: 1.20 },
+    { id: 'greed',   name: 'Проклятье Жадности',  desc: '+45% опыта с врагов, но -10% урона пули',   xpMult: 1.45, dmgMult: 0.90 },
   ];
 
   const WEAPON_TEMPLATES = {
@@ -633,7 +953,6 @@
   function rollWeapon(tierBias = 0) {
     const pool = ['smg', 'shotgun', 'sniper', 'staff', 'grimoire'];
     const tpl = WEAPON_TEMPLATES[pool[Math.floor(Math.random() * pool.length)]];
-    // Roll rarity with slight bias from charged memoirs
     const totalW = RARITIES.reduce((s, r, i) => s + r.weight + i * tierBias * 2.5, 0);
     let roll = Math.random() * totalW;
     let rarity = RARITIES[0];
@@ -646,9 +965,7 @@
       : null;
 
     return {
-      ...tpl,
-      rarity,
-      curse,
+      ...tpl, rarity, curse,
       damage: Math.round(tpl.damage * rarity.mult * (curse?.dmgMult || 1)),
       fireRate: +(tpl.fireRate * (curse?.rateMult || 1)).toFixed(2),
       spread: tpl.spread + (curse?.extraSpread || 0),
@@ -657,12 +974,7 @@
   }
 
   function makeStartingPistol() {
-    return {
-      ...WEAPON_TEMPLATES.pistol,
-      rarity: RARITIES[0],
-      curse: null,
-      shotsFired: 0,
-    };
+    return { ...WEAPON_TEMPLATES.pistol, rarity: RARITIES[0], curse: null, shotsFired: 0 };
   }
 
   const UPGRADES = [
@@ -671,63 +983,191 @@
     { icon: '🩸', title: 'Кровавый сосуд', desc: '+20 к макс. ХП и лечение на 30 ХП', apply: p => { p.maxHp += 20; p.hp = Math.min(p.maxHp, p.hp + 30); } },
     { icon: '👟', title: 'Шаг тени', desc: '+15% скорости бега и быстрее рывок', apply: p => { p.speedMult += 0.15; p.dashCdBase *= 0.85; } },
     { icon: '🎯', title: 'Глаз бездны', desc: '+15% шанс крита (×1.75 урона)', apply: p => { p.critChance += 0.15; } },
-    { icon: '🦇', title: 'Вампиризм', desc: 'Восстанавливает +2 ХП за каждые 5 убийств', apply: p => { p.vampLevel += 1; } },
-    { icon: '🧲', title: 'Магнит душ', desc: '+65% радиус сбора опыта и +20% опыта', apply: p => { p.magnetRadius += 85; p.xpMult += 0.20; } },
+    { icon: '🦇', title: 'Вампиризм', desc: '+2 ХП за каждые 5 убийств', apply: p => { p.vampLevel += 1; } },
+    { icon: '🧲', title: 'Магнит душ', desc: '+65% радиус сбора опыта и +20% XP', apply: p => { p.magnetRadius += 85; p.xpMult += 0.20; } },
     { icon: '🛡️', title: 'Обсидиановая кожа', desc: '-15% получаемого урона', apply: p => { p.armor += 0.15; } },
     { icon: '💠', title: 'Пробивная сила', desc: '+1 пробитие врагов для всех пуль', apply: p => { p.bonusPierce += 1; } },
   ];
 
-  // =========================================================================
-  // 4. BOSS DEFINITIONS (5 UNIQUE BOSSES FOR 5 MEMOIRS)
-  // =========================================================================
   const BOSS_DEFS = [
-    {
-      tier: 1, name: 'I. БАГРОВЫЙ ЖНЕЦ', sprite: 'boss1', color: '#ef4444',
-      hp: 460, speed: 122, radius: 28, damage: 14, xp: 90,
-      pattern: 'dash_triple'
-    },
-    {
-      tier: 2, name: 'II. ПЕПЕЛЬНЫЙ АРХИДЕМОН', sprite: 'boss2', color: '#f97316',
-      hp: 780, speed: 105, radius: 32, damage: 17, xp: 140,
-      pattern: 'nova_summon'
-    },
-    {
-      tier: 3, name: 'III. КОСТЯНОЙ ИНКВИЗИТОР', sprite: 'boss3', color: '#e2e8f0',
-      hp: 1180, speed: 115, radius: 32, damage: 20, xp: 200,
-      pattern: 'homing_barrage'
-    },
-    {
-      tier: 4, name: 'IV. ВЛАДЫКА БЕЗДНЫ', sprite: 'boss4', color: '#a855f7',
-      hp: 1680, speed: 125, radius: 35, damage: 23, xp: 280,
-      pattern: 'teleport_spiral'
-    },
-    {
-      tier: 5, name: 'V. ПЕРВОРОДНОЕ ПРОКЛЯТЬЕ', sprite: 'boss5', color: '#ff2a55',
-      hp: 2500, speed: 132, radius: 40, damage: 26, xp: 500,
-      pattern: 'prime_curse'
-    }
+    { tier: 1, name: 'I. БАГРОВЫЙ ЖНЕЦ', sprite: 'boss1', color: '#ef4444', hp: 460, speed: 122, radius: 28, damage: 14, xp: 90, pattern: 'dash_triple' },
+    { tier: 2, name: 'II. ПЕПЕЛЬНЫЙ АРХИДЕМОН', sprite: 'boss2', color: '#f97316', hp: 780, speed: 105, radius: 32, damage: 17, xp: 140, pattern: 'nova_summon' },
+    { tier: 3, name: 'III. КОСТЯНОЙ ИНКВИЗИТОР', sprite: 'boss3', color: '#e2e8f0', hp: 1180, speed: 115, radius: 32, damage: 20, xp: 200, pattern: 'homing_barrage' },
+    { tier: 4, name: 'IV. ВЛАДЫКА БЕЗДНЫ', sprite: 'boss4', color: '#a855f7', hp: 1680, speed: 125, radius: 35, damage: 23, xp: 280, pattern: 'teleport_spiral' },
+    { tier: 5, name: 'V. ПЕРВОРОДНОЕ ПРОКЛЯТЬЕ', sprite: 'boss5', color: '#ff2a55', hp: 2500, speed: 132, radius: 40, damage: 26, xp: 500, pattern: 'prime_curse' }
   ];
 
   // =========================================================================
-  // 5. CORE GAME STATE & ARENA GENERATION
+  // 4. PIXEL-ART DETAILED ARENA CACHE (OFFSCREEN PIXEL CANVAS)
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
   const miniCanvas = document.getElementById('minimapCanvas');
   const miniCtx = miniCanvas.getContext('2d');
 
-  const WORLD_SIZE = 2800;
-  const CAMERA_ZOOM = 1.42; // Близкая, сочная камера (не слишком отдалённая)
+  const TILE = 32;
+  const GRID = 84;
+  const WORLD_SIZE = TILE * GRID;
+  const CAMERA_ZOOM = 1.45;
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
-  let state = 'menu'; // menu | playing | levelup | loot | paused | victory | gameover
+  const mapCache = document.createElement('canvas');
+  mapCache.width = GRID * 16;
+  mapCache.height = GRID * 16;
+  const mapCtx = mapCache.getContext('2d');
+
+  let lavaSpots = [];
+  let braziers = [];
+  let obstacles = [];
+  let memoirs = [];
+  let fakeMemoirs = [];
+  let chests = [];
+
+  function buildPixelMapCache() {
+    mapCtx.imageSmoothingEnabled = false;
+    const W = mapCache.width;
+    const H = mapCache.height;
+
+    const floors = [sprites.floor0, sprites.floor1, sprites.floor2, sprites.floor3];
+    for (let gy = 0; gy < GRID; gy++) {
+      for (let gx = 0; gx < GRID; gx++) {
+        const px = gx * 16, py = gy * 16;
+        const h = Math.abs(Math.sin(gx * 127.1 + gy * 311.7) * 43758.5453) % 1;
+        const fImg = floors[Math.floor(h * floors.length)];
+
+        mapCtx.fillStyle = h > 0.65 ? '#161015' : h > 0.3 ? '#120d12' : '#0f0a0f';
+        mapCtx.fillRect(px, py, 16, 16);
+
+        if (fImg && fImg.loaded) {
+          mapCtx.globalAlpha = 0.28;
+          mapCtx.drawImage(fImg, px, py, 16, 16);
+          mapCtx.globalAlpha = 1;
+        }
+
+        // Pixel stone seams & micro details
+        mapCtx.fillStyle = 'rgba(0,0,0,0.42)';
+        mapCtx.fillRect(px, py + 15, 16, 1);
+        mapCtx.fillRect(px + 15, py, 1, 16);
+        mapCtx.fillStyle = 'rgba(120, 42, 58, 0.12)';
+        mapCtx.fillRect(px + 1, py + 1, 13, 1);
+
+        if (h > 0.94) {
+          // Pixel skull
+          mapCtx.fillStyle = '#5c5358';
+          mapCtx.fillRect(px + 5, py + 6, 4, 3);
+          mapCtx.fillRect(px + 6, py + 9, 2, 1);
+          mapCtx.fillStyle = '#120d12';
+          mapCtx.fillRect(px + 6, py + 7, 1, 1);
+          mapCtx.fillRect(px + 8, py + 7, 1, 1);
+        } else if (h < 0.06) {
+          // Crimson cracked stone
+          mapCtx.fillStyle = '#4a121d';
+          mapCtx.fillRect(px + 3, py + 4, 2, 1);
+          mapCtx.fillRect(px + 5, py + 5, 3, 1);
+          mapCtx.fillRect(px + 8, py + 6, 2, 2);
+          mapCtx.fillStyle = '#9b111e';
+          mapCtx.fillRect(px + 6, py + 5, 1, 1);
+        } else if (h > 0.48 && h < 0.53) {
+          // Dark rubble
+          mapCtx.fillStyle = '#251a22';
+          mapCtx.fillRect(px + 4, py + 10, 3, 2);
+          mapCtx.fillRect(px + 9, py + 4, 2, 2);
+        }
+      }
+    }
+
+    // Crimson Ancient Roads
+    const mid = Math.floor(GRID / 2);
+    for (let i = 3; i < GRID - 3; i++) {
+      for (let w = -1; w <= 1; w++) {
+        mapCtx.fillStyle = w === 0 ? 'rgba(88, 22, 34, 0.34)' : 'rgba(42, 18, 26, 0.35)';
+        mapCtx.fillRect(i * 16, (mid + w) * 16, 16, 16);
+        mapCtx.fillRect((mid + w) * 16, i * 16, 16, 16);
+      }
+    }
+
+    // Pixel-Art Lava Fissures
+    for (const lp of lavaSpots) {
+      const lx = Math.floor(lp.x / 2);
+      const ly = Math.floor(lp.y / 2);
+      const r = Math.floor(lp.r / 2);
+      for (let dy = -r; dy <= r; dy += 2) {
+        for (let dx = -r; dx <= r; dx += 2) {
+          const d = Math.hypot(dx, dy) + Math.sin(dx * 0.4 + dy * 0.3) * 3;
+          if (d < r * 0.42) {
+            mapCtx.fillStyle = '#ff9e2c';
+            mapCtx.fillRect(lx + dx, ly + dy, 2, 2);
+          } else if (d < r * 0.72) {
+            mapCtx.fillStyle = '#d92638';
+            mapCtx.fillRect(lx + dx, ly + dy, 2, 2);
+          } else if (d < r * 0.95) {
+            mapCtx.fillStyle = '#3a0d16';
+            mapCtx.fillRect(lx + dx, ly + dy, 2, 2);
+          }
+        }
+      }
+    }
+
+    // Center Pixel Pentagram Sanctuary
+    const cx = W / 2, cy = H / 2;
+    mapCtx.strokeStyle = '#7a1626';
+    mapCtx.lineWidth = 2;
+    mapCtx.beginPath(); mapCtx.arc(cx, cy, 56, 0, Math.PI * 2); mapCtx.stroke();
+    mapCtx.strokeStyle = '#b81d2d';
+    mapCtx.lineWidth = 1;
+    mapCtx.beginPath(); mapCtx.arc(cx, cy, 48, 0, Math.PI * 2); mapCtx.stroke();
+    mapCtx.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * 2 * Math.PI * 2) / 5;
+      const px = cx + Math.cos(a) * 48, py = cy + Math.sin(a) * 48;
+      if (i === 0) mapCtx.moveTo(px, py); else mapCtx.lineTo(px, py);
+    }
+    mapCtx.closePath();
+    mapCtx.stroke();
+
+    // Fortress Pixel Stone Walls along all 4 borders
+    for (let i = 0; i < GRID; i++) {
+      const drawWall = (gx, gy) => {
+        const px = gx * 16, py = gy * 16;
+        if (sprites.wallBrick && sprites.wallBrick.loaded) {
+          mapCtx.drawImage(sprites.wallBrick, px, py, 16, 16);
+          mapCtx.fillStyle = 'rgba(20, 5, 12, 0.55)';
+          mapCtx.fillRect(px, py, 16, 16);
+        } else {
+          mapCtx.fillStyle = '#24161e';
+          mapCtx.fillRect(px, py, 16, 16);
+          mapCtx.fillStyle = '#3d2230';
+          mapCtx.fillRect(px + 1, py + 1, 14, 6);
+        }
+        mapCtx.fillStyle = 'rgba(230, 57, 70, 0.25)';
+        mapCtx.fillRect(px, py + 15, 16, 1);
+      };
+      drawWall(i, 0);
+      drawWall(i, GRID - 1);
+      drawWall(0, i);
+      drawWall(GRID - 1, i);
+    }
+  }
+
+  // =========================================================================
+  // 5. GAME STATE & SETTINGS
+  // =========================================================================
+  let state = 'menu';
   let lastTime = 0;
   let cam = { x: WORLD_SIZE / 2, y: WORLD_SIZE / 2, shake: 0 };
-  let mouse = { x: 0, y: 0, worldX: 0, worldY: 0, down: false };
+  let mouse = { x: 0, y: 0, worldX: WORLD_SIZE / 2, worldY: WORLD_SIZE / 2, down: false };
   const keys = {};
 
+  const settings = {
+    mobileMode: 'always',
+    autoAim: true,
+  };
+  const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+  const joy = { active: false, id: null, dx: 0, dy: 0 };
+  const fireStick = { active: false, id: null, dx: 0, dy: 0, angle: 0, hasDir: false };
+
   let player, enemies, bullets, enemyBullets, xpOrbs, particles, floatTexts;
-  let memoirs, fakeMemoirs, chests, obstacles, lavaPools, torches;
   let activeMemoir = null;
   let activeBoss = null;
   let nextRequiredTier = 1;
@@ -739,11 +1179,20 @@
   let pendingChest = null;
   let toastTimer = 0;
 
-  function showToast(msg, duration = 2.8) {
+  function showToast(msg, duration = 2.6) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.add('show');
     toastTimer = duration;
+  }
+
+  function updateMobileVisibility() {
+    const mc = document.getElementById('mobileControls');
+    const show = state === 'playing' && (
+      settings.mobileMode === 'always' ||
+      (settings.mobileMode === 'auto' && isTouchDevice)
+    );
+    mc.style.display = show ? 'block' : 'none';
   }
 
   function resize() {
@@ -753,15 +1202,11 @@
   window.addEventListener('resize', resize);
   resize();
 
-  function dist(ax, ay, bx, by) {
-    return Math.hypot(ax - bx, ay - by);
-  }
-  function clamp(v, min, max) {
-    return Math.max(min, Math.min(max, v));
-  }
+  function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-  function randomArenaPoint(minDistFromCenter = 240, existing = [], minGap = 240) {
-    const margin = 170;
+  function randomArenaPoint(minDistFromCenter = 220, existing = [], minGap = 220) {
+    const margin = 150;
     for (let tries = 0; tries < 120; tries++) {
       const x = margin + Math.random() * (WORLD_SIZE - margin * 2);
       const y = margin + Math.random() * (WORLD_SIZE - margin * 2);
@@ -778,7 +1223,7 @@
   function initRun() {
     player = {
       x: WORLD_SIZE / 2, y: WORLD_SIZE / 2,
-      radius: 15, hp: 100, maxHp: 100,
+      radius: 14, hp: 100, maxHp: 100,
       xp: 0, xpNext: 35, level: 1,
       speed: 225, speedMult: 1, dmgMult: 1, rateMult: 1,
       critChance: 0.08, critMult: 1.75, armor: 0,
@@ -788,21 +1233,13 @@
       activeSlot: 0,
       fireCd: 0, invuln: 0,
       dashTimer: 0, dashCd: 0, dashCdBase: 1.55, dashVx: 0, dashVy: 0,
-      facing: 1, walkPhase: 0
+      aimAngle: 0, facing: 1, walkPhase: 0
     };
 
-    enemies = [];
-    bullets = [];
-    enemyBullets = [];
-    xpOrbs = [];
-    particles = [];
-    floatTexts = [];
-    obstacles = [];
-    lavaPools = [];
-    torches = [];
-    memoirs = [];
-    fakeMemoirs = [];
-    chests = [];
+    enemies = []; bullets = []; enemyBullets = [];
+    xpOrbs = []; particles = []; floatTexts = [];
+    obstacles = []; lavaSpots = []; braziers = [];
+    memoirs = []; fakeMemoirs = []; chests = [];
 
     activeMemoir = null;
     activeBoss = null;
@@ -813,87 +1250,79 @@
     totalKills = 0;
     pendingLoot = null;
     pendingChest = null;
+    joy.active = false; joy.dx = 0; joy.dy = 0;
+    fireStick.active = false;
 
     const occupied = [{ x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 }];
 
-    // 5 Real Memoirs (randomly placed each run, glowing)
     for (let tier = 1; tier <= 5; tier++) {
-      const pt = randomArenaPoint(320, occupied, 440);
+      const pt = randomArenaPoint(300, occupied, 420);
       occupied.push(pt);
-      memoirs.push({
-        tier, x: pt.x, y: pt.y, radius: 28,
-        state: 'idle', // idle | charging | done
-        charge: 0,
-        sprite: 'rune' + tier
-      });
+      memoirs.push({ tier, x: pt.x, y: pt.y, radius: 28, state: 'idle', charge: 0, sprite: 'rune' + tier });
     }
 
-    // 4 Fake Memoirs (randomly placed, NOT glowing!)
     for (let i = 0; i < 4; i++) {
-      const pt = randomArenaPoint(280, occupied, 320);
+      const pt = randomArenaPoint(260, occupied, 300);
       occupied.push(pt);
-      fakeMemoirs.push({
-        x: pt.x, y: pt.y, radius: 28, triggered: false
-      });
+      fakeMemoirs.push({ x: pt.x, y: pt.y, radius: 28, triggered: false });
     }
 
-    // 10 Random Chests
     for (let i = 0; i < 10; i++) {
-      const pt = randomArenaPoint(200, occupied, 230);
+      const pt = randomArenaPoint(190, occupied, 220);
       occupied.push(pt);
       chests.push({ x: pt.x, y: pt.y, radius: 20, opened: false });
     }
 
-    // Demonic Pillars / Ruins (cover)
-    for (let i = 0; i < 26; i++) {
-      const pt = randomArenaPoint(180, occupied, 150);
+    for (let i = 0; i < 28; i++) {
+      const pt = randomArenaPoint(170, occupied, 145);
       occupied.push(pt);
-      obstacles.push({ x: pt.x, y: pt.y, r: 24 + Math.random() * 14 });
+      obstacles.push({
+        x: Math.round(pt.x / 16) * 16,
+        y: Math.round(pt.y / 16) * 16,
+        r: 22,
+        kind: i % 3 === 0 ? 'crate' : 'pillar'
+      });
     }
 
-    // Decorative Lava Pools & Torches
     for (let i = 0; i < 18; i++) {
-      lavaPools.push({
-        x: 150 + Math.random() * (WORLD_SIZE - 300),
-        y: 150 + Math.random() * (WORLD_SIZE - 300),
-        rx: 45 + Math.random() * 55,
-        ry: 30 + Math.random() * 40,
-        rot: Math.random() * Math.PI
-      });
+      const pt = randomArenaPoint(180, [], 0);
+      lavaSpots.push({ x: pt.x, y: pt.y, r: 44 + Math.random() * 34 });
     }
-    for (let i = 0; i < 36; i++) {
-      torches.push({
-        x: 120 + Math.random() * (WORLD_SIZE - 240),
-        y: 120 + Math.random() * (WORLD_SIZE - 240),
-        phase: Math.random() * 6.28
-      });
+    for (let i = 0; i < 32; i++) {
+      const pt = randomArenaPoint(130, [], 0);
+      braziers.push({ x: pt.x, y: pt.y, phase: Math.random() * 6.28 });
     }
+
+    buildPixelMapCache();
 
     cam.x = player.x;
     cam.y = player.y;
 
-    document.getElementById('hud').style.display = 'flex';
+    document.getElementById('hud').style.display = 'block';
     document.getElementById('bossBarWrap').style.display = 'none';
     updateHUD();
-    showToast('Найдите и зарядите светящийся Мемуар I! Остерегайтесь фейков без свечения.', 4);
+    showToast('Найдите и зарядите светящийся Мемуар I! Фейки не подсвечиваются.', 3.6);
   }
 
+  for (let i = 0; i < 14; i++) {
+    lavaSpots.push({ x: 200 + Math.random() * (WORLD_SIZE - 400), y: 200 + Math.random() * (WORLD_SIZE - 400), r: 46 + Math.random() * 32 });
+  }
+  buildPixelMapCache();
+
   // =========================================================================
-  // 6. MONSTER & BOSS SPAWNING
+  // 6. MONSTERS & BOSSES
   // =========================================================================
   function getCurrentThreatTier() {
-    // Monsters scale up as you activate/complete memoirs (same base spawning, stronger stats!)
     return Math.max(1, completedMemoirs + (activeMemoir ? 1 : 0));
   }
 
   function spawnMonster(aroundX, aroundY, forceFast = false) {
     const tier = getCurrentThreatTier();
     const angle = Math.random() * Math.PI * 2;
-    const d = forceFast ? (140 + Math.random() * 120) : (430 + Math.random() * 200);
-    const x = clamp(aroundX + Math.cos(angle) * d, 60, WORLD_SIZE - 60);
-    const y = clamp(aroundY + Math.sin(angle) * d, 60, WORLD_SIZE - 60);
+    const d = forceFast ? (135 + Math.random() * 110) : (420 + Math.random() * 180);
+    const x = clamp(aroundX + Math.cos(angle) * d, 68, WORLD_SIZE - 68);
+    const y = clamp(aroundY + Math.sin(angle) * d, 68, WORLD_SIZE - 68);
 
-    // Same enemy roster, strengthened with each memoir tier!
     const hpScale = 1 + (tier - 1) * 0.42;
     const dmgScale = 1 + (tier - 1) * 0.22;
     const spdScale = 1 + (tier - 1) * 0.08;
@@ -907,82 +1336,78 @@
     ];
     const t = types[Math.floor(Math.random() * types.length)];
     enemies.push({
-      ...t,
-      x, y,
+      ...t, x, y,
       hp: Math.round(t.hp * hpScale),
       maxHp: Math.round(t.hp * hpScale),
       speed: t.speed * spdScale,
       dmg: Math.round(t.dmg * dmgScale),
       xp: Math.round(t.xp * (1 + (tier - 1) * 0.25)),
-      hitFlash: 0,
-      shootCd: 1.2 + Math.random() * 1.4,
-      isBoss: false
+      hitFlash: 0, shootCd: 1.2 + Math.random() * 1.4, isBoss: false
     });
   }
 
   function spawnBoss(memoir) {
     const def = BOSS_DEFS[memoir.tier - 1];
     const angle = Math.random() * Math.PI * 2;
-    const bx = clamp(memoir.x + Math.cos(angle) * 210, 100, WORLD_SIZE - 100);
-    const by = clamp(memoir.y + Math.sin(angle) * 210, 100, WORLD_SIZE - 100);
+    const bx = clamp(memoir.x + Math.cos(angle) * 200, 96, WORLD_SIZE - 96);
+    const by = clamp(memoir.y + Math.sin(angle) * 200, 96, WORLD_SIZE - 96);
 
     activeBoss = {
-      ...def,
-      x: bx, y: by,
-      r: def.radius,
-      maxHp: def.hp,
-      dmg: def.damage,
-      hitFlash: 0,
-      aiTimer: 1.5,
-      dashVx: 0, dashVy: 0, dashTime: 0,
-      spiralAngle: 0,
-      isBoss: true
+      ...def, x: bx, y: by, r: def.radius, maxHp: def.hp, dmg: def.damage,
+      hitFlash: 0, aiTimer: 1.5, dashVx: 0, dashVy: 0, dashTime: 0, spiralAngle: 0, isBoss: true
     };
     enemies.push(activeBoss);
 
-    // Burst of extra monsters on activation
-    for (let i = 0; i < 4 + memoir.tier; i++) {
-      spawnMonster(memoir.x, memoir.y, false);
-    }
+    for (let i = 0; i < 4 + memoir.tier; i++) spawnMonster(memoir.x, memoir.y, false);
 
     document.getElementById('bossBarWrap').style.display = 'flex';
     document.getElementById('bossName').textContent = def.name;
     sfx.memoirActivate();
     cam.shake = 14;
-    showToast(`АКТИВИРОВАН МЕМУАР ${ROMAN[memoir.tier]}! Появился босс: ${def.name}`, 3.6);
+    showToast(`МЕМУАР ${ROMAN[memoir.tier]} АКТИВИРОВАН! Босс: ${def.name}`, 3.4);
   }
 
-  // =========================================================================
-  // 7. PARTICLES & FLOATING TEXT
-  // =========================================================================
   function spawnParticles(x, y, color, count = 8, speed = 130, life = 0.35) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const s = speed * (0.3 + Math.random() * 0.9);
-      particles.push({
-        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-        color, life, maxLife: life, size: 2 + Math.random() * 3.5
-      });
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, color, life, maxLife: life, size: 2 + Math.floor(Math.random() * 3) });
     }
   }
 
   function addFloatText(x, y, text, color = '#fff', size = 13) {
-    floatTexts.push({ x, y, text, color, size, life: 0.75, maxLife: 0.75 });
+    floatTexts.push({ x, y, text, color, size, life: 0.72, maxLife: 0.72 });
   }
 
   // =========================================================================
-  // 8. COMBAT & INTERACTIONS
+  // 7. COMBAT, INTERACTION, DASH
   // =========================================================================
   function currentWeapon() {
     return player.slots[player.activeSlot] || player.slots[0];
   }
 
+  function getAimAngle() {
+    if (fireStick.active) {
+      if (fireStick.hasDir) return fireStick.angle;
+      if (settings.autoAim && enemies.length > 0) {
+        let best = null, bestD = 540;
+        for (const e of enemies) {
+          const d = dist(player.x, player.y, e.x, e.y);
+          if (d < bestD) { bestD = d; best = e; }
+        }
+        if (best) return Math.atan2(best.y - player.y, best.x - player.x);
+      }
+      return player.aimAngle;
+    }
+    return Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+  }
+
   function fireWeapon() {
     const w = currentWeapon();
     if (!w) return;
-    const baseAngle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+    const baseAngle = getAimAngle();
+    player.aimAngle = baseAngle;
 
-    // Curse: Blood self-damage
     if (w.curse?.selfHurtEvery) {
       w.shotsFired = (w.shotsFired || 0) + 1;
       if (w.shotsFired >= w.curse.selfHurtEvery) {
@@ -1004,27 +1429,43 @@
       const a = baseAngle + offset;
 
       bullets.push({
-        x: muzzleX, y: muzzleY,
-        startX: muzzleX, startY: muzzleY,
-        vx: Math.cos(a) * w.speed,
-        vy: Math.sin(a) * w.speed,
-        damage: w.damage * player.dmgMult,
-        range: w.range,
-        color: w.color,
-        size: w.size,
+        x: muzzleX, y: muzzleY, startX: muzzleX, startY: muzzleY,
+        vx: Math.cos(a) * w.speed, vy: Math.sin(a) * w.speed,
+        damage: w.damage * player.dmgMult, range: w.range,
+        color: w.color, size: w.size,
         pierce: (w.pierce || 0) + player.bonusPierce,
-        hitIds: new Set(),
-        closeBonus: !!w.closeBonus,
-        explosive: w.explosive || 0,
-        homing: !!w.homing,
-        critDmgAdd: w.curse?.critDmgAdd || 0,
-        life: w.range / w.speed
+        hitIds: new Set(), closeBonus: !!w.closeBonus,
+        explosive: w.explosive || 0, homing: !!w.homing,
+        critDmgAdd: w.curse?.critDmgAdd || 0, life: w.range / w.speed
       });
     }
 
     spawnParticles(muzzleX, muzzleY, w.color, w.id === 'shotgun' ? 7 : 3, 95, 0.14);
     if (sfx[w.sfx]) sfx[w.sfx]();
     cam.shake = Math.max(cam.shake, w.id === 'sniper' ? 7 : w.id === 'shotgun' ? 5 : 2);
+  }
+
+  function triggerDash() {
+    if (state !== 'playing' || player.dashCd > 0) return;
+    let dx = joy.active ? joy.dx : 0;
+    let dy = joy.active ? joy.dy : 0;
+    if (!joy.active) {
+      if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
+      if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
+      if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
+      if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
+    }
+    if (Math.hypot(dx, dy) < 0.1) {
+      dx = Math.cos(player.aimAngle);
+      dy = Math.sin(player.aimAngle);
+    } else {
+      const l = Math.hypot(dx, dy); dx /= l; dy /= l;
+    }
+    player.dashVx = dx * 620;
+    player.dashVy = dy * 620;
+    player.dashTimer = 0.16;
+    player.dashCd = player.dashCdBase;
+    sfx.dash();
   }
 
   function damagePlayer(amount) {
@@ -1038,22 +1479,16 @@
     sfx.playerHurt();
     spawnParticles(player.x, player.y, '#ff3b5c', 12, 160, 0.35);
     addFloatText(player.x, player.y - 22, `-${finalDmg}`, '#ff3b5c', 15);
-    if (player.hp <= 0) {
-      player.hp = 0;
-      endGame(false);
-    }
+    if (player.hp <= 0) { player.hp = 0; endGame(false); }
   }
 
   function damageEnemy(e, rawDmg, b) {
     let dmg = rawDmg;
-    // Shotgun close-range bonus!
     if (b?.closeBonus) {
       const traveled = dist(b.startX, b.startY, e.x, e.y);
       const closeness = clamp(1 - traveled / b.range, 0, 1);
-      const mult = 0.65 + closeness * 1.55; // up to 2.2x point blank!
-      dmg *= mult;
+      dmg *= (0.65 + closeness * 1.55);
     }
-
     const isCrit = Math.random() < player.critChance;
     if (isCrit) dmg *= (player.critMult + (b?.critDmgAdd || 0));
     dmg = Math.max(1, Math.round(dmg));
@@ -1063,11 +1498,8 @@
     addFloatText(e.x + (Math.random() - 0.5) * 14, e.y - e.r, isCrit ? `${dmg}!` : `${dmg}`, isCrit ? '#facc15' : '#fff', isCrit ? 15 : 12);
     spawnParticles(e.x, e.y, e.color, isCrit ? 7 : 4, 110, 0.25);
 
-    if (e.hp <= 0) {
-      killEnemy(e);
-    } else {
-      sfx.hit();
-    }
+    if (e.hp <= 0) killEnemy(e);
+    else sfx.hit();
   }
 
   function killEnemy(e) {
@@ -1077,7 +1509,6 @@
     sfx.kill();
     spawnParticles(e.x, e.y, e.color, e.isBoss ? 34 : 12, e.isBoss ? 240 : 140, 0.5);
 
-    // Vampirism
     if (player.vampLevel > 0) {
       player.vampCounter++;
       if (player.vampCounter >= 5) {
@@ -1088,7 +1519,6 @@
       }
     }
 
-    // Drop XP orbs
     const orbCount = e.isBoss ? 12 : 1;
     for (let i = 0; i < orbCount; i++) {
       xpOrbs.push({
@@ -1101,11 +1531,8 @@
     if (e.isBoss && activeBoss === e) {
       activeBoss = null;
       cam.shake = 18;
-      if (activeMemoir && activeMemoir.charge >= 100) {
-        completeActiveMemoir();
-      } else {
-        showToast('Босс повержен! Завершите зарядку мемуара рядом с алтарём!', 3.2);
-      }
+      if (activeMemoir && activeMemoir.charge >= 100) completeActiveMemoir();
+      else showToast('Босс повержен! Завершите зарядку мемуара у алтаря!', 3.2);
     }
   }
 
@@ -1118,7 +1545,6 @@
     sfx.memoirDone();
     spawnParticles(activeMemoir.x, activeMemoir.y, '#facc15', 36, 230, 0.65);
 
-    // Reward heal
     const heal = 25;
     player.hp = Math.min(player.maxHp, player.hp + heal);
     addFloatText(player.x, player.y - 26, `МЕМУАР ЗАРЯЖЕН! +${heal}❤`, '#facc15', 16);
@@ -1127,55 +1553,42 @@
     const finishedTier = activeMemoir.tier;
     activeMemoir = null;
 
-    if (completedMemoirs >= 5) {
-      endGame(true);
-    } else {
-      showToast(`Мемуар ${ROMAN[finishedTier]} заряжен! Теперь доступен Мемуар ${ROMAN[nextRequiredTier]}.`, 3.8);
-    }
+    if (completedMemoirs >= 5) endGame(true);
+    else showToast(`Мемуар ${ROMAN[finishedTier]} заряжен! Ищите Мемуар ${ROMAN[nextRequiredTier]}.`, 3.6);
     updateHUD();
   }
 
   function tryInteract() {
     if (state !== 'playing') return;
 
-    // 1. Check real memoirs
     for (const m of memoirs) {
-      if (m.state === 'idle' && dist(player.x, player.y, m.x, m.y) < 76) {
-        if (activeMemoir) {
-          showToast('Сначала завершите текущий активный мемуар!', 2.4);
-          return;
-        }
+      if (m.state === 'idle' && dist(player.x, player.y, m.x, m.y) < 82) {
+        if (activeMemoir) { showToast('Сначала завершите текущий активный мемуар!', 2.4); return; }
         if (m.tier > nextRequiredTier) {
           sfx.fakeTrap();
           showToast(`Заблокировано! Сначала зарядите Мемуар ${ROMAN[nextRequiredTier]}!`, 2.8);
           return;
         }
-        m.state = 'charging';
-        m.charge = 0;
-        activeMemoir = m;
+        m.state = 'charging'; m.charge = 0; activeMemoir = m;
         spawnBoss(m);
         return;
       }
     }
 
-    // 2. Check fake memoirs (Trap!)
     for (const f of fakeMemoirs) {
-      if (!f.triggered && dist(player.x, player.y, f.x, f.y) < 76) {
+      if (!f.triggered && dist(player.x, player.y, f.x, f.y) < 82) {
         f.triggered = true;
         sfx.fakeTrap();
         cam.shake = 12;
         spawnParticles(f.x, f.y, '#ff4d6d', 26, 200, 0.5);
-        showToast('⚠ ЛОЖНЫЙ МЕМУАР! Это проклятая ловушка — засада!', 3.0);
-        for (let i = 0; i < 4 + getCurrentThreatTier(); i++) {
-          spawnMonster(f.x, f.y, true);
-        }
+        showToast('⚠ ЛОЖНЫЙ МЕМУАР! Засада!', 2.8);
+        for (let i = 0; i < 4 + getCurrentThreatTier(); i++) spawnMonster(f.x, f.y, true);
         return;
       }
     }
 
-    // 3. Check chests
     for (const c of chests) {
-      if (!c.opened && dist(player.x, player.y, c.x, c.y) < 68) {
+      if (!c.opened && dist(player.x, player.y, c.x, c.y) < 76) {
         pendingChest = c;
         pendingLoot = rollWeapon(completedMemoirs);
         sfx.chest();
@@ -1187,21 +1600,22 @@
 
   function openLootModal(w) {
     state = 'loot';
-    mouse.down = false;
+    mouse.down = false; fireStick.active = false;
+    updateMobileVisibility();
     const details = document.getElementById('lootDetails');
     details.style.borderColor = w.rarity.color;
     details.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-        <span class="${w.rarity.cls}" style="font-size:18px;font-weight:900;">${w.name}</span>
-        <span class="${w.rarity.cls}" style="font-size:12px;font-weight:800;border:1px solid ${w.rarity.color};padding:2px 8px;border-radius:99px;">${w.rarity.name} • ${w.kind}</span>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+        <span class="${w.rarity.cls}" style="font-size:17px;font-weight:900;">${w.name}</span>
+        <span class="${w.rarity.cls}" style="font-size:11px;font-weight:800;border:1px solid ${w.rarity.color};padding:2px 8px;border-radius:99px;">${w.rarity.name} • ${w.kind}</span>
       </div>
-      <div style="font-size:13px;color:#d6c6cc;margin-bottom:10px;">${w.desc}</div>
-      <div style="display:flex;gap:14px;font-size:13px;font-weight:700;color:#fff;">
+      <div style="font-size:12.5px;color:#b8b8c8;margin-bottom:10px;">${w.desc}</div>
+      <div style="display:flex;gap:14px;font-size:12.5px;font-weight:700;color:#fff;">
         <span>💥 Урон: ${w.damage}${w.pellets > 1 ? ' × ' + w.pellets : ''}</span>
         <span>⚡ Темп: ${w.fireRate}/с</span>
         ${w.pierce ? `<span>💠 Пробитие: ${w.pierce}</span>` : ''}
       </div>
-      ${w.curse ? `<div style="margin-top:10px;padding:8px 10px;background:rgba(230,57,70,0.14);border:1px solid #9b111e;border-radius:6px;color:#ff6b81;font-size:12px;">
+      ${w.curse ? `<div style="margin-top:10px;padding:8px 10px;background:rgba(230,57,70,0.14);border:1px solid #7a1422;border-radius:8px;color:#ff6b81;font-size:12px;">
         <b>☠ ${w.curse.name}:</b> ${w.curse.desc}
       </div>` : `<div style="margin-top:8px;font-size:12px;color:#4ade80;">✓ Без проклятий</div>`}
     `;
@@ -1220,16 +1634,17 @@
       }
       showToast(`Экипировано: ${pendingLoot.name} (${pendingLoot.rarity.name})`, 2.2);
     }
-    pendingLoot = null;
-    pendingChest = null;
+    pendingLoot = null; pendingChest = null;
     document.getElementById('lootOverlay').classList.remove('open');
     state = 'playing';
+    updateMobileVisibility();
     updateHUD();
   }
 
   function triggerLevelUp() {
     state = 'levelup';
-    mouse.down = false;
+    mouse.down = false; fireStick.active = false;
+    updateMobileVisibility();
     sfx.levelUp();
 
     const shuffled = [...UPGRADES].sort(() => Math.random() - 0.5).slice(0, 3);
@@ -1238,15 +1653,13 @@
     shuffled.forEach(u => {
       const card = document.createElement('div');
       card.className = 'upgrade-card';
-      card.innerHTML = `
-        <div class="up-icon">${u.icon}</div>
-        <div class="up-title">${u.title}</div>
-        <div class="up-desc">${u.desc}</div>
-      `;
+      card.innerHTML = `<div class="up-icon">${u.icon}</div><div class="up-title">${u.title}</div><div class="up-desc">${u.desc}</div>`;
       card.onclick = () => {
+        sfx.uiClick();
         u.apply(player);
         document.getElementById('levelOverlay').classList.remove('open');
         state = 'playing';
+        updateMobileVisibility();
         showToast(`Улучшение: ${u.title}`, 2.0);
         updateHUD();
       };
@@ -1257,7 +1670,8 @@
 
   function endGame(victory) {
     state = victory ? 'victory' : 'gameover';
-    mouse.down = false;
+    mouse.down = false; fireStick.active = false;
+    updateMobileVisibility();
     const title = document.getElementById('endTitle');
     const desc = document.getElementById('endDesc');
     const stats = document.getElementById('endStats');
@@ -1266,12 +1680,12 @@
     title.style.color = victory ? '#facc15' : '#ff4d6d';
     desc.textContent = victory
       ? 'Все 5 мемуаров заряжены, а Первородное Проклятье повержено!'
-      : 'Тьма поглотила вас. Попробуйте новый забег с новой генерацией арены.';
+      : 'Тьма поглотила вас. Начните новый забег с новой генерацией арены.';
 
     const mins = Math.floor(runTime / 60);
     const secs = Math.floor(runTime % 60).toString().padStart(2, '0');
     stats.innerHTML = `
-      <div style="font-size:14px;line-height:1.9;">
+      <div style="font-size:13.5px;line-height:1.9;">
         Заряжено мемуаров: <b>${completedMemoirs} / 5</b><br/>
         Уровень игрока: <b>${player.level}</b><br/>
         Убито монстров: <b>${totalKills}</b><br/>
@@ -1282,11 +1696,11 @@
   }
 
   // =========================================================================
-  // 9. UPDATE LOOP
+  // 8. UPDATE LOOP
   // =========================================================================
   function resolveObstacleCollision(ent, r) {
-    ent.x = clamp(ent.x, r + 24, WORLD_SIZE - r - 24);
-    ent.y = clamp(ent.y, r + 24, WORLD_SIZE - r - 24);
+    ent.x = clamp(ent.x, r + TILE, WORLD_SIZE - r - TILE);
+    ent.y = clamp(ent.y, r + TILE, WORLD_SIZE - r - TILE);
     for (const o of obstacles) {
       const dx = ent.x - o.x, dy = ent.y - o.y;
       const d = Math.hypot(dx, dy);
@@ -1303,22 +1717,27 @@
       toastTimer -= dt;
       if (toastTimer <= 0) document.getElementById('toast').classList.remove('show');
     }
+    if (state === 'menu') {
+      const t = performance.now() * 0.00018;
+      cam.x = WORLD_SIZE / 2 + Math.cos(t) * 320;
+      cam.y = WORLD_SIZE / 2 + Math.sin(t * 0.8) * 260;
+      return;
+    }
     if (state !== 'playing') return;
 
     runTime += dt;
-
-    // Update mouse world coords
     mouse.worldX = cam.x + (mouse.x - canvas.width / 2) / CAMERA_ZOOM;
     mouse.worldY = cam.y + (mouse.y - canvas.height / 2) / CAMERA_ZOOM;
 
-    // Player movement
     const w = currentWeapon();
     const curseSpd = w?.curse?.speedMult || 1;
+
     let mx = 0, my = 0;
     if (keys['KeyW'] || keys['ArrowUp']) my -= 1;
     if (keys['KeyS'] || keys['ArrowDown']) my += 1;
     if (keys['KeyA'] || keys['ArrowLeft']) mx -= 1;
     if (keys['KeyD'] || keys['ArrowRight']) mx += 1;
+    if (joy.active) { mx = joy.dx; my = joy.dy; }
 
     if (player.dashCd > 0) player.dashCd -= dt;
     if (player.invuln > 0) player.invuln -= dt;
@@ -1328,47 +1747,47 @@
       player.x += player.dashVx * dt;
       player.y += player.dashVy * dt;
       spawnParticles(player.x, player.y, '#c084fc', 1, 40, 0.18);
-    } else if (mx !== 0 || my !== 0) {
+    } else if (Math.hypot(mx, my) > 0.08) {
       const len = Math.hypot(mx, my);
-      mx /= len; my /= len;
-      const spd = player.speed * player.speedMult * curseSpd;
-      player.x += mx * spd * dt;
-      player.y += my * spd * dt;
-      player.walkPhase += dt * 11;
+      const scale = Math.min(1, len);
+      const spd = player.speed * player.speedMult * curseSpd * scale;
+      player.x += (mx / len) * spd * dt;
+      player.y += (my / len) * spd * dt;
+      player.walkPhase += dt * 11 * scale;
+      if (!fireStick.active && !mouse.down && joy.active) {
+        player.aimAngle = Math.atan2(my, mx);
+      }
     }
-    player.facing = mouse.worldX >= player.x ? 1 : -1;
+
+    if (!fireStick.active && !joy.active) {
+      player.aimAngle = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
+    } else if (fireStick.active) {
+      player.aimAngle = getAimAngle();
+    }
+    player.facing = Math.cos(player.aimAngle) >= 0 ? 1 : -1;
     resolveObstacleCollision(player, player.radius);
 
-    // Shooting
     if (player.fireCd > 0) player.fireCd -= dt;
-    if (mouse.down && player.fireCd <= 0 && w) {
+    if ((mouse.down || fireStick.active) && player.fireCd <= 0 && w) {
       fireWeapon();
       player.fireCd = 1 / (w.fireRate * player.rateMult);
     }
 
-    // Active Memoir Charging
     if (activeMemoir) {
       const near = dist(player.x, player.y, activeMemoir.x, activeMemoir.y) < 260;
-      const chargeRate = near ? 7.5 : 2.2; // Faster inside ritual circle!
-      activeMemoir.charge = Math.min(100, activeMemoir.charge + chargeRate * dt);
-      if (activeMemoir.charge >= 100 && !activeBoss) {
-        completeActiveMemoir();
-      }
+      activeMemoir.charge = Math.min(100, activeMemoir.charge + (near ? 7.5 : 2.2) * dt);
+      if (activeMemoir.charge >= 100 && !activeBoss) completeActiveMemoir();
     }
 
-    // Monster Spawning (more intense during memoir activation, scaled by tier!)
     spawnTimer -= dt;
     const maxEnemies = activeMemoir ? 36 : 18;
     const spawnInterval = activeMemoir ? 0.95 : 2.15;
     if (spawnTimer <= 0 && enemies.length < maxEnemies) {
       spawnTimer = spawnInterval;
       spawnMonster(player.x, player.y, false);
-      if (activeMemoir && Math.random() < 0.45) {
-        spawnMonster(player.x, player.y, false);
-      }
+      if (activeMemoir && Math.random() < 0.45) spawnMonster(player.x, player.y, false);
     }
 
-    // Update Player Bullets
     for (let i = bullets.length - 1; i >= 0; i--) {
       const b = bullets[i];
       b.life -= dt;
@@ -1387,28 +1806,17 @@
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           const na = cur + clamp(diff, -5.5 * dt, 5.5 * dt);
-          b.vx = Math.cos(na) * spd;
-          b.vy = Math.sin(na) * spd;
+          b.vx = Math.cos(na) * spd; b.vy = Math.sin(na) * spd;
         }
       }
+      b.x += b.vx * dt; b.y += b.vy * dt;
 
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-
-      let remove = b.life <= 0 || b.x < 10 || b.y < 10 || b.x > WORLD_SIZE - 10 || b.y > WORLD_SIZE - 10;
-
-      // Obstacle hit
+      let remove = b.life <= 0 || b.x < TILE || b.y < TILE || b.x > WORLD_SIZE - TILE || b.y > WORLD_SIZE - TILE;
       if (!remove) {
         for (const o of obstacles) {
-          if (dist(b.x, b.y, o.x, o.y) < o.r + b.size) {
-            spawnParticles(b.x, b.y, b.color, 4, 80, 0.2);
-            remove = true;
-            break;
-          }
+          if (dist(b.x, b.y, o.x, o.y) < o.r + b.size) { spawnParticles(b.x, b.y, b.color, 4, 80, 0.2); remove = true; break; }
         }
       }
-
-      // Enemy hit
       if (!remove) {
         for (let j = enemies.length - 1; j >= 0; j--) {
           const e = enemies[j];
@@ -1419,54 +1827,41 @@
               spawnParticles(b.x, b.y, '#ff4d6d', 16, 180, 0.35);
               for (let k = enemies.length - 1; k >= 0; k--) {
                 const ao = enemies[k];
-                if (dist(b.x, b.y, ao.x, ao.y) <= b.explosive + ao.r) {
-                  damageEnemy(ao, b.damage, b);
-                }
+                if (dist(b.x, b.y, ao.x, ao.y) <= b.explosive + ao.r) damageEnemy(ao, b.damage, b);
               }
-              remove = true;
-              break;
+              remove = true; break;
             } else {
               damageEnemy(e, b.damage, b);
-              if (b.pierce > 0) {
-                b.pierce--;
-              } else {
-                remove = true;
-                break;
-              }
+              if (b.pierce > 0) b.pierce--;
+              else { remove = true; break; }
             }
           }
         }
       }
-
       if (remove) bullets.splice(i, 1);
     }
 
-    // Update Enemies & Boss AI
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       if (e.hitFlash > 0) e.hitFlash -= dt;
       const dx = player.x - e.x, dy = player.y - e.y;
       const d = Math.hypot(dx, dy) || 1;
 
-      if (e.isBoss) {
-        updateBossAI(e, dx, dy, d, dt);
-      } else {
-        if (e.ranged && d < 270) {
-          e.shootCd -= dt;
-          if (e.shootCd <= 0) {
-            e.shootCd = 2.0;
-            const a = Math.atan2(dy, dx);
-            enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, dmg: e.dmg, r: 5, color: '#fb923c', life: 2.2 });
-          }
-        } else {
-          e.x += (dx / d) * e.speed * dt;
-          e.y += (dy / d) * e.speed * dt;
+      if (e.isBoss) updateBossAI(e, dx, dy, d, dt);
+      else if (e.ranged && d < 270) {
+        e.shootCd -= dt;
+        if (e.shootCd <= 0) {
+          e.shootCd = 2.0;
+          const a = Math.atan2(dy, dx);
+          enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, dmg: e.dmg, r: 5, color: '#fb923c', life: 2.2 });
         }
+      } else {
+        e.x += (dx / d) * e.speed * dt;
+        e.y += (dy / d) * e.speed * dt;
       }
 
       resolveObstacleCollision(e, e.r);
 
-      // Soft separation between monsters
       for (let j = i - 1; j >= 0; j--) {
         const o = enemies[j];
         const sx = e.x - o.x, sy = e.y - o.y;
@@ -1474,18 +1869,12 @@
         const minD = e.r + o.r;
         if (sd < minD && sd > 0.01) {
           const push = (minD - sd) * 0.35;
-          e.x += (sx / sd) * push;
-          e.y += (sy / sd) * push;
+          e.x += (sx / sd) * push; e.y += (sy / sd) * push;
         }
       }
-
-      // Contact damage
-      if (dist(e.x, e.y, player.x, player.y) < e.r + player.radius - 2) {
-        damagePlayer(e.dmg);
-      }
+      if (dist(e.x, e.y, player.x, player.y) < e.r + player.radius - 2) damagePlayer(e.dmg);
     }
 
-    // Update Enemy Bullets
     for (let i = enemyBullets.length - 1; i >= 0; i--) {
       const eb = enemyBullets[i];
       eb.life -= dt;
@@ -1495,14 +1884,9 @@
         eb.vx = eb.vx * 0.96 + Math.cos(a) * spd * 0.04;
         eb.vy = eb.vy * 0.96 + Math.sin(a) * spd * 0.04;
       }
-      eb.x += eb.vx * dt;
-      eb.y += eb.vy * dt;
-
+      eb.x += eb.vx * dt; eb.y += eb.vy * dt;
       let rm = eb.life <= 0;
-      if (!rm && dist(eb.x, eb.y, player.x, player.y) < eb.r + player.radius - 2) {
-        damagePlayer(eb.dmg);
-        rm = true;
-      }
+      if (!rm && dist(eb.x, eb.y, player.x, player.y) < eb.r + player.radius - 2) { damagePlayer(eb.dmg); rm = true; }
       if (!rm) {
         for (const o of obstacles) {
           if (dist(eb.x, eb.y, o.x, o.y) < o.r + eb.r) { rm = true; break; }
@@ -1511,15 +1895,13 @@
       if (rm) enemyBullets.splice(i, 1);
     }
 
-    // XP Orbs
     const xpCurseMult = w?.curse?.xpMult || 1;
     for (let i = xpOrbs.length - 1; i >= 0; i--) {
       const orb = xpOrbs[i];
       const d = dist(orb.x, orb.y, player.x, player.y);
       if (d < player.magnetRadius) {
-        const pull = 360 * dt;
-        orb.x += ((player.x - orb.x) / (d || 1)) * pull;
-        orb.y += ((player.y - orb.y) / (d || 1)) * pull;
+        orb.x += ((player.x - orb.x) / (d || 1)) * 360 * dt;
+        orb.y += ((player.y - orb.y) / (d || 1)) * 360 * dt;
       }
       if (d < player.radius + 10) {
         player.xp += Math.round(orb.val * player.xpMult * xpCurseMult);
@@ -1535,24 +1917,17 @@
       }
     }
 
-    // Particles & Float Texts
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.life -= dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= 0.92;
-      p.vy *= 0.92;
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92;
       if (p.life <= 0) particles.splice(i, 1);
     }
     for (let i = floatTexts.length - 1; i >= 0; i--) {
       const ft = floatTexts[i];
-      ft.life -= dt;
-      ft.y -= 28 * dt;
+      ft.life -= dt; ft.y -= 28 * dt;
       if (ft.life <= 0) floatTexts.splice(i, 1);
     }
 
-    // Camera follow (smooth + shake)
     cam.x += (player.x - cam.x) * Math.min(1, dt * 9);
     cam.y += (player.y - cam.y) * Math.min(1, dt * 9);
     if (cam.shake > 0) cam.shake = Math.max(0, cam.shake - dt * 32);
@@ -1564,35 +1939,27 @@
   function updateBossAI(b, dx, dy, d, dt) {
     b.aiTimer -= dt;
     const baseAngle = Math.atan2(dy, dx);
-
     if (b.dashTime > 0) {
-      b.dashTime -= dt;
-      b.x += b.dashVx * dt;
-      b.y += b.dashVy * dt;
+      b.dashTime -= dt; b.x += b.dashVx * dt; b.y += b.dashVy * dt;
       spawnParticles(b.x, b.y, b.color, 1, 50, 0.2);
       return;
     }
-
-    // Default chase
     b.x += (dx / d) * b.speed * dt;
     b.y += (dy / d) * b.speed * dt;
 
     if (b.aiTimer <= 0) {
       sfx.bossShoot();
       if (b.pattern === 'dash_triple') {
-        b.aiTimer = 2.0;
-        b.dashTime = 0.34;
-        b.dashVx = Math.cos(baseAngle) * 420;
-        b.dashVy = Math.sin(baseAngle) * 420;
+        b.aiTimer = 2.0; b.dashTime = 0.34;
+        b.dashVx = Math.cos(baseAngle) * 420; b.dashVy = Math.sin(baseAngle) * 420;
         for (let k = -1; k <= 1; k++) {
           const a = baseAngle + k * 0.28;
           enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, dmg: b.dmg, r: 6, color: '#ef4444', life: 2.6 });
         }
       } else if (b.pattern === 'nova_summon') {
         b.aiTimer = 2.4;
-        const count = 12;
-        for (let k = 0; k < count; k++) {
-          const a = (k / count) * Math.PI * 2;
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
           enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 250, vy: Math.sin(a) * 250, dmg: b.dmg, r: 6, color: '#f97316', life: 2.8 });
         }
         if (enemies.length < 28) spawnMonster(b.x, b.y, true);
@@ -1603,21 +1970,19 @@
           enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, dmg: b.dmg, r: 6, color: '#e2e8f0', life: 3.0, homing: k === 0 });
         }
       } else if (b.pattern === 'teleport_spiral') {
-        b.aiTimer = 1.6;
-        b.spiralAngle += 0.55;
+        b.aiTimer = 1.6; b.spiralAngle += 0.55;
         for (let k = 0; k < 8; k++) {
           const a = b.spiralAngle + (k / 8) * Math.PI * 2;
           enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 265, vy: Math.sin(a) * 265, dmg: b.dmg, r: 6, color: '#c084fc', life: 3.0 });
         }
         if (Math.random() < 0.35) {
           const ta = Math.random() * Math.PI * 2;
-          b.x = clamp(player.x + Math.cos(ta) * 230, 90, WORLD_SIZE - 90);
-          b.y = clamp(player.y + Math.sin(ta) * 230, 90, WORLD_SIZE - 90);
+          b.x = clamp(player.x + Math.cos(ta) * 230, 96, WORLD_SIZE - 96);
+          b.y = clamp(player.y + Math.sin(ta) * 230, 96, WORLD_SIZE - 96);
           spawnParticles(b.x, b.y, '#c084fc', 20, 180, 0.4);
         }
       } else if (b.pattern === 'prime_curse') {
-        b.aiTimer = 1.35;
-        b.spiralAngle += 0.42;
+        b.aiTimer = 1.35; b.spiralAngle += 0.42;
         for (let k = 0; k < 10; k++) {
           const a = b.spiralAngle + (k / 10) * Math.PI * 2;
           enemyBullets.push({ x: b.x, y: b.y, vx: Math.cos(a) * 280, vy: Math.sin(a) * 280, dmg: b.dmg, r: 6.5, color: '#ff2a55', life: 3.2 });
@@ -1629,36 +1994,33 @@
 
   function updateInteractHint() {
     const el = document.getElementById('interactHint');
+    const tBtn = document.getElementById('btnTouchInteract');
     let text = '';
     for (const m of memoirs) {
-      if (m.state === 'idle' && dist(player.x, player.y, m.x, m.y) < 76) {
+      if (m.state === 'idle' && dist(player.x, player.y, m.x, m.y) < 82) {
         text = m.tier === nextRequiredTier
-          ? `[E] Активировать Мемуар ${ROMAN[m.tier]} (Призвать Босса)`
-          : `🔒 Мемуар ${ROMAN[m.tier]} (Нужен Мемуар ${ROMAN[nextRequiredTier]})`;
+          ? `[E] Активировать Мемуар ${ROMAN[m.tier]}`
+          : `🔒 Нужен Мемуар ${ROMAN[nextRequiredTier]}`;
         break;
       }
     }
     if (!text) {
       for (const f of fakeMemoirs) {
-        if (!f.triggered && dist(player.x, player.y, f.x, f.y) < 76) {
-          text = `[E] Активировать Мемуар ???`;
-          break;
-        }
+        if (!f.triggered && dist(player.x, player.y, f.x, f.y) < 82) { text = `[E] Активировать Мемуар ???`; break; }
       }
     }
     if (!text) {
       for (const c of chests) {
-        if (!c.opened && dist(player.x, player.y, c.x, c.y) < 68) {
-          text = `[E] Открыть сундук с оружием`;
-          break;
-        }
+        if (!c.opened && dist(player.x, player.y, c.x, c.y) < 76) { text = `[E] Открыть сундук`; break; }
       }
     }
     if (text) {
       el.textContent = text;
       el.style.display = 'block';
+      tBtn.classList.add('ready');
     } else {
       el.style.display = 'none';
+      tBtn.classList.remove('ready');
     }
   }
 
@@ -1667,17 +2029,19 @@
     document.getElementById('hpText').textContent = `${Math.ceil(player.hp)} / ${player.maxHp}`;
     document.getElementById('hpFill').style.width = `${clamp(player.hp / player.maxHp, 0, 1) * 100}%`;
     document.getElementById('lvlText').textContent = player.level;
-    document.getElementById('xpText').textContent = `${player.xp} / ${player.xpNext} XP`;
+    document.getElementById('xpText').textContent = `${player.xp} / ${player.xpNext}`;
     document.getElementById('xpFill').style.width = `${clamp(player.xp / player.xpNext, 0, 1) * 100}%`;
     document.getElementById('killCount').textContent = totalKills;
     document.getElementById('threatLvl').textContent = ROMAN[getCurrentThreatTier()] || 'V';
+
     const dashEl = document.getElementById('dashStatus');
+    const tDash = document.getElementById('btnTouchDash');
     if (player.dashCd <= 0) {
-      dashEl.textContent = 'ГОТОВ';
-      dashEl.style.color = '#4ade80';
+      dashEl.textContent = 'ОК'; dashEl.style.color = '#4ade80';
+      tDash.classList.remove('cd');
     } else {
-      dashEl.textContent = player.dashCd.toFixed(1) + 'с';
-      dashEl.style.color = '#facc15';
+      dashEl.textContent = player.dashCd.toFixed(1) + 'с'; dashEl.style.color = '#facc15';
+      tDash.classList.add('cd');
     }
 
     for (let t = 1; t <= 5; t++) {
@@ -1692,14 +2056,13 @@
       document.getElementById('bossBarWrap').style.display = 'flex';
       if (activeBoss) {
         document.getElementById('bossHpFill').style.width = `${clamp(activeBoss.hp / activeBoss.maxHp, 0, 1) * 100}%`;
-        document.getElementById('ritualProgress').textContent = `Зарядка Мемуара ${ROMAN[activeMemoir.tier]}: ${pct}% (Убейте босса!)`;
+        document.getElementById('ritualProgress').textContent = `Мемуар ${ROMAN[activeMemoir.tier]}: ${pct}% (Убейте босса)`;
       } else {
         document.getElementById('bossHpFill').style.width = '0%';
-        document.getElementById('ritualProgress').textContent = `Босс повержен! Зарядка Мемуара ${ROMAN[activeMemoir.tier]}: ${pct}%`;
+        document.getElementById('ritualProgress').textContent = `Босс повержен! Зарядка: ${pct}%`;
       }
     }
 
-    // Weapon slots
     for (let i = 0; i < 2; i++) {
       const slotEl = document.getElementById('slot-' + i);
       slotEl.classList.toggle('selected', player.activeSlot === i);
@@ -1710,24 +2073,24 @@
       if (w) {
         nameEl.textContent = w.name;
         nameEl.style.color = w.rarity.color;
-        metaEl.textContent = `${w.rarity.name} • Урон ${w.damage}${w.pellets > 1 ? '×' + w.pellets : ''} • ${w.fireRate}/с`;
+        metaEl.textContent = `${w.damage}${w.pellets > 1 ? '×' + w.pellets : ''} ур • ${w.fireRate}/с`;
         curseEl.textContent = w.curse ? `☠ ${w.curse.name}` : '';
       } else {
         nameEl.textContent = 'Пустой слот';
-        nameEl.style.color = '#9e8a92';
-        metaEl.textContent = 'Найдите сундук на арене';
+        nameEl.style.color = '#8b8b9c';
+        metaEl.textContent = 'Ищите сундук';
         curseEl.textContent = '';
       }
     }
   }
 
   // =========================================================================
-  // 10. RENDERING (KENNEY SPRITES + DEMONIC ARENA + MINIMAP)
+  // 9. PIXEL-ART RENDERING
   // =========================================================================
   function drawSpriteOrFallback(key, x, y, size, fallbackColor, flipX = false, flash = false) {
     const img = sprites[key];
     ctx.save();
-    ctx.translate(x, y);
+    ctx.translate(Math.round(x), Math.round(y));
     if (flipX) ctx.scale(-1, 1);
     if (img && img.loaded) {
       ctx.imageSmoothingEnabled = false;
@@ -1739,186 +2102,117 @@
       }
     } else {
       ctx.fillStyle = flash ? '#ffffff' : fallbackColor;
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.42, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(-size * 0.35, -size * 0.35, size * 0.7, size * 0.7);
     }
     ctx.restore();
   }
 
   function render() {
-    ctx.fillStyle = '#090508';
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#050507';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    if (!player) return;
 
     const now = performance.now() * 0.001;
     const sx = (Math.random() - 0.5) * cam.shake;
     const sy = (Math.random() - 0.5) * cam.shake;
 
     ctx.save();
-    ctx.translate(canvas.width / 2 + sx, canvas.height / 2 + sy);
+    ctx.translate(Math.round(canvas.width / 2 + sx), Math.round(canvas.height / 2 + sy));
     ctx.scale(CAMERA_ZOOM, CAMERA_ZOOM);
-    ctx.translate(-cam.x, -cam.y);
+    ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
 
-    // 1. Demonic Stone Floor Grid
-    const viewW = canvas.width / CAMERA_ZOOM;
-    const viewH = canvas.height / CAMERA_ZOOM;
-    const tile = 64;
-    const startX = Math.max(0, Math.floor((cam.x - viewW / 2) / tile) * tile);
-    const endX = Math.min(WORLD_SIZE, Math.ceil((cam.x + viewW / 2) / tile) * tile);
-    const startY = Math.max(0, Math.floor((cam.y - viewH / 2) / tile) * tile);
-    const endY = Math.min(WORLD_SIZE, Math.ceil((cam.y + viewH / 2) / tile) * tile);
+    ctx.drawImage(mapCache, 0, 0, WORLD_SIZE, WORLD_SIZE);
 
-    ctx.fillStyle = '#150c12';
-    ctx.fillRect(startX, startY, endX - startX, endY - startY);
-
-    ctx.strokeStyle = 'rgba(130, 35, 55, 0.16)';
-    ctx.lineWidth = 1;
-    for (let x = startX; x <= endX; x += tile) {
-      ctx.beginPath(); ctx.moveTo(x, startY); ctx.lineTo(x, endY); ctx.stroke();
-    }
-    for (let y = startY; y <= endY; y += tile) {
-      ctx.beginPath(); ctx.moveTo(startX, y); ctx.lineTo(endX, y); ctx.stroke();
-    }
-
-    // Center Pentagram Circle
-    ctx.save();
-    ctx.translate(WORLD_SIZE / 2, WORLD_SIZE / 2);
-    ctx.strokeStyle = 'rgba(230, 57, 70, 0.22)';
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, 115, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, 96, 0, Math.PI * 2); ctx.stroke();
-    ctx.beginPath();
-    for (let i = 0; i < 5; i++) {
-      const a1 = -Math.PI / 2 + (i * 2 * Math.PI * 2) / 5;
-      const x1 = Math.cos(a1) * 96, y1 = Math.sin(a1) * 96;
-      if (i === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
-    }
-    ctx.closePath(); ctx.stroke();
-    ctx.restore();
-
-    // Arena Border
-    ctx.strokeStyle = '#9b111e';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(5, 5, WORLD_SIZE - 10, WORLD_SIZE - 10);
-
-    // 2. Lava Cracks / Pools
-    for (const lp of lavaPools) {
-      ctx.save();
-      ctx.translate(lp.x, lp.y);
-      ctx.rotate(lp.rot);
-      const g = ctx.createRadialGradient(0, 0, 4, 0, 0, lp.rx);
-      g.addColorStop(0, 'rgba(255, 95, 31, 0.38)');
-      g.addColorStop(0.65, 'rgba(180, 20, 35, 0.24)');
-      g.addColorStop(1, 'rgba(180, 20, 35, 0)');
+    for (const br of braziers) {
+      const flick = Math.sin(now * 10 + br.phase) > 0 ? 1 : 0;
+      const g = ctx.createRadialGradient(br.x, br.y, 2, br.x, br.y, 48 + flick * 6);
+      g.addColorStop(0, 'rgba(255, 130, 35, 0.34)');
+      g.addColorStop(1, 'rgba(255, 45, 20, 0)');
       ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, lp.rx, lp.ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      ctx.beginPath(); ctx.arc(br.x, br.y, 54, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#261b22';
+      ctx.fillRect(br.x - 5, br.y - 3, 10, 7);
+      ctx.fillStyle = '#ff6b2b';
+      ctx.fillRect(br.x - 3, br.y - 6 - flick, 6, 4);
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(br.x - 1, br.y - 5 - flick, 2, 2);
     }
 
-    // 3. Torches
-    for (const tc of torches) {
-      const flick = 0.85 + Math.sin(now * 9 + tc.phase) * 0.15;
-      const g = ctx.createRadialGradient(tc.x, tc.y, 2, tc.x, tc.y, 58 * flick);
-      g.addColorStop(0, 'rgba(255, 140, 40, 0.34)');
-      g.addColorStop(1, 'rgba(255, 50, 20, 0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(tc.x, tc.y, 58 * flick, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fb923c';
-      ctx.beginPath(); ctx.arc(tc.x, tc.y, 3.5, 0, Math.PI * 2); ctx.fill();
-    }
+    if (!player) { ctx.restore(); return; }
 
-    // 4. Obstacles (Obsidian Pillars)
     for (const o of obstacles) {
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.ellipse(o.x, o.y + o.r * 0.5, o.r * 1.1, o.r * 0.65, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#251520';
-      ctx.strokeStyle = '#572736';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#361c2c';
-      ctx.beginPath(); ctx.arc(o.x - o.r * 0.2, o.y - o.r * 0.2, o.r * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.48)';
+      ctx.fillRect(o.x - 18, o.y + 8, 36, 12);
+      const spKey = o.kind === 'crate' ? 'crateProp' : 'pillarProp';
+      drawSpriteOrFallback(spKey, o.x, o.y - 2, 42, '#2d1c28');
     }
 
-    // 5. Fake Memoirs (NO GLOW — dull grey stone slab!)
     for (const f of fakeMemoirs) {
       if (f.triggered) continue;
       ctx.fillStyle = 'rgba(0,0,0,0.45)';
-      ctx.beginPath(); ctx.ellipse(f.x, f.y + 18, 22, 10, 0, 0, Math.PI * 2); ctx.fill();
-      drawSpriteOrFallback('fakeRune', f.x, f.y, 44, '#52525b');
+      ctx.fillRect(f.x - 16, f.y + 12, 32, 8);
+      drawSpriteOrFallback('fakeRune', f.x, f.y, 42, '#52525b');
     }
 
-    // 6. Real Memoirs (GLOWING + pulsing aura + Roman numeral!)
     for (const m of memoirs) {
       const isNext = m.tier === nextRequiredTier && m.state === 'idle';
       const isCharging = m.state === 'charging';
       const isDone = m.state === 'done';
-
       const glowColor = isDone ? '250, 204, 21' : isCharging ? '230, 57, 70' : isNext ? '56, 189, 248' : '125, 211, 252';
       const pulse = 0.85 + Math.sin(now * 4 + m.tier) * 0.15;
 
-      // Ritual zone when charging
       if (isCharging) {
-        ctx.strokeStyle = `rgba(230, 57, 70, ${0.4 + Math.sin(now * 6) * 0.2})`;
+        ctx.strokeStyle = `rgba(230, 57, 70, ${0.42 + Math.sin(now * 6) * 0.2})`;
         ctx.lineWidth = 3;
-        ctx.setLineDash([10, 8]);
+        ctx.setLineDash([8, 8]);
         ctx.beginPath(); ctx.arc(m.x, m.y, 260, 0, Math.PI * 2); ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Strong Luminous Aura (distinguishes real from fake!)
       const auraR = (isNext || isCharging ? 72 : 52) * pulse;
-      const g = ctx.createRadialGradient(m.x, m.y, 6, m.x, m.y, auraR);
+      const g = ctx.createRadialGradient(m.x, m.y, 4, m.x, m.y, auraR);
       g.addColorStop(0, `rgba(${glowColor}, 0.65)`);
       g.addColorStop(0.55, `rgba(${glowColor}, 0.22)`);
       g.addColorStop(1, `rgba(${glowColor}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath(); ctx.arc(m.x, m.y, auraR, 0, Math.PI * 2); ctx.fill();
 
-      drawSpriteOrFallback(m.sprite, m.x, m.y, 46, '#38bdf8');
+      drawSpriteOrFallback(m.sprite, m.x, m.y, 44, '#38bdf8');
 
-      // Tier Label
-      ctx.font = '900 13px sans-serif';
+      ctx.font = '900 12px monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = isDone ? '#facc15' : isCharging ? '#ff6b81' : '#e0f2fe';
-      ctx.fillText(isDone ? `✓ ${ROMAN[m.tier]}` : `МЕМУАР ${ROMAN[m.tier]}`, m.x, m.y - 30);
+      ctx.fillText(isDone ? `✓ ${ROMAN[m.tier]}` : `МЕМУАР ${ROMAN[m.tier]}`, m.x, m.y - 28);
 
       if (isCharging) {
-        ctx.fillStyle = '#1e1017';
-        ctx.fillRect(m.x - 28, m.y + 26, 56, 6);
+        ctx.fillStyle = '#0d0d12';
+        ctx.fillRect(m.x - 28, m.y + 24, 56, 6);
         ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(m.x - 28, m.y + 26, 56 * (m.charge / 100), 6);
+        ctx.fillRect(m.x - 28, m.y + 24, Math.round(56 * (m.charge / 100)), 6);
       }
     }
 
-    // 7. Chests
     for (const c of chests) {
       if (!c.opened) {
-        const g = ctx.createRadialGradient(c.x, c.y, 3, c.x, c.y, 34);
+        const g = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, 32);
         g.addColorStop(0, 'rgba(250, 204, 21, 0.35)');
         g.addColorStop(1, 'rgba(250, 204, 21, 0)');
         ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(c.x, c.y, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(c.x, c.y, 32, 0, Math.PI * 2); ctx.fill();
       }
-      drawSpriteOrFallback(c.opened ? 'chestOpen' : 'chestClosed', c.x, c.y, 34, '#facc15');
+      drawSpriteOrFallback(c.opened ? 'chestOpen' : 'chestClosed', c.x, c.y, 32, '#facc15');
     }
 
-    // 8. XP Orbs
     for (const orb of xpOrbs) {
-      ctx.fillStyle = '#a78bfa';
-      ctx.beginPath(); ctx.arc(orb.x, orb.y, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8b5cf6';
+      ctx.fillRect(Math.round(orb.x - 3), Math.round(orb.y - 3), 6, 6);
       ctx.fillStyle = '#ede9fe';
-      ctx.beginPath(); ctx.arc(orb.x - 1, orb.y - 1, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillRect(Math.round(orb.x - 1), Math.round(orb.y - 1), 2, 2);
     }
 
-    // 9. Enemies & Boss
     for (const e of enemies) {
-      // Shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.48)';
-      ctx.beginPath(); ctx.ellipse(e.x, e.y + e.r * 0.72, e.r * 0.9, e.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.fillRect(Math.round(e.x - e.r * 0.7), Math.round(e.y + e.r * 0.55), Math.round(e.r * 1.4), 6);
 
       if (e.isBoss) {
         const g = ctx.createRadialGradient(e.x, e.y, 8, e.x, e.y, e.r * 1.9);
@@ -1931,71 +2225,67 @@
       const drawSize = e.isBoss ? e.r * 2.5 : e.r * 2.35;
       drawSpriteOrFallback(e.sprite, e.x, e.y, drawSize, e.color, player.x < e.x, e.hitFlash > 0);
 
-      // Mini HP bar for damaged enemies
       if (!e.isBoss && e.hp < e.maxHp) {
-        ctx.fillStyle = '#1b0d12';
-        ctx.fillRect(e.x - 14, e.y - e.r - 10, 28, 4);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(e.x - 14, e.y - e.r - 10, 28 * clamp(e.hp / e.maxHp, 0, 1), 4);
+        ctx.fillStyle = '#09090d';
+        ctx.fillRect(Math.round(e.x - 14), Math.round(e.y - e.r - 10), 28, 4);
+        ctx.fillStyle = '#e63946';
+        ctx.fillRect(Math.round(e.x - 14), Math.round(e.y - e.r - 10), Math.round(28 * clamp(e.hp / e.maxHp, 0, 1)), 4);
       }
     }
 
-    // 10. Player
-    const bob = Math.sin(player.walkPhase) * 2;
-    ctx.fillStyle = 'rgba(0,0,0,0.5)';
-    ctx.beginPath(); ctx.ellipse(player.x, player.y + 13, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+    const bob = Math.round(Math.sin(player.walkPhase) * 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.fillRect(Math.round(player.x - 11), Math.round(player.y + 10), 22, 6);
 
     if (player.invuln <= 0 || Math.floor(now * 20) % 2 === 0) {
       drawSpriteOrFallback('player', player.x, player.y + bob, 36, '#38bdf8', player.facing < 0, false);
     }
 
-    // Aim weapon indicator
-    const aimA = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
     const w = currentWeapon();
     ctx.save();
-    ctx.translate(player.x, player.y);
-    ctx.rotate(aimA);
+    ctx.translate(Math.round(player.x), Math.round(player.y));
+    ctx.rotate(player.aimAngle);
+    ctx.fillStyle = '#08080c';
+    ctx.fillRect(9, -3.5, (w?.id === 'sniper' ? 19 : w?.id === 'staff' ? 17 : 13), 7);
     ctx.fillStyle = w?.rarity.color || '#cbd5e1';
-    ctx.fillRect(10, -2.5, w?.id === 'sniper' ? 18 : w?.id === 'staff' ? 16 : 12, 5);
+    ctx.fillRect(10, -2, (w?.id === 'sniper' ? 17 : w?.id === 'staff' ? 15 : 11), 4);
     ctx.restore();
 
-    // 11. Bullets
     for (const b of bullets) {
       ctx.fillStyle = b.color;
-      ctx.beginPath(); ctx.arc(b.x, b.y, b.size, 0, Math.PI * 2); ctx.fill();
+      const sz = Math.round(b.size * 2);
+      ctx.fillRect(Math.round(b.x - sz / 2), Math.round(b.y - sz / 2), sz, sz);
     }
     for (const eb of enemyBullets) {
+      const sz = Math.round(eb.r * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(Math.round(eb.x - sz / 2 - 1), Math.round(eb.y - sz / 2 - 1), sz + 2, sz + 2);
       ctx.fillStyle = eb.color;
-      ctx.beginPath(); ctx.arc(eb.x, eb.y, eb.r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      ctx.fillRect(Math.round(eb.x - sz / 2), Math.round(eb.y - sz / 2), sz, sz);
     }
 
-    // 12. Particles
     for (const p of particles) {
       ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
       ctx.fillStyle = p.color;
-      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+      ctx.fillRect(Math.round(p.x - p.size / 2), Math.round(p.y - p.size / 2), p.size, p.size);
     }
     ctx.globalAlpha = 1;
 
-    // 13. Floating Damage Numbers
     ctx.textAlign = 'center';
     for (const ft of floatTexts) {
       ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
-      ctx.font = `900 ${ft.size}px sans-serif`;
+      ctx.font = `900 ${ft.size}px monospace`;
+      ctx.fillStyle = '#000';
+      ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
       ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
     }
     ctx.globalAlpha = 1;
-
     ctx.restore();
 
-    // Subtle Demonic Vignette
-    const vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.height * 0.32, canvas.width / 2, canvas.height / 2, canvas.width * 0.75);
+    const vig = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.height * 0.34, canvas.width / 2, canvas.height / 2, canvas.width * 0.78);
     vig.addColorStop(0, 'rgba(0,0,0,0)');
-    vig.addColorStop(1, 'rgba(8, 2, 5, 0.62)');
+    vig.addColorStop(1, 'rgba(4, 4, 6, 0.65)');
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -2003,39 +2293,32 @@
   }
 
   function renderMinimap() {
-    const s = 160 / WORLD_SIZE;
-    miniCtx.fillStyle = '#0d070b';
-    miniCtx.fillRect(0, 0, 160, 160);
+    const s = 128 / WORLD_SIZE;
+    miniCtx.fillStyle = '#07070a';
+    miniCtx.fillRect(0, 0, 128, 128);
 
-    // Chests
     for (const c of chests) {
       if (c.opened) continue;
       miniCtx.fillStyle = '#facc15';
-      miniCtx.fillRect(c.x * s - 2, c.y * s - 2, 4, 4);
+      miniCtx.fillRect(Math.round(c.x * s - 1.5), Math.round(c.y * s - 1.5), 3, 3);
     }
-
-    // Fake memoirs (dim grey)
     for (const f of fakeMemoirs) {
       if (f.triggered) continue;
       miniCtx.fillStyle = '#52525b';
-      miniCtx.beginPath(); miniCtx.arc(f.x * s, f.y * s, 2.5, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillRect(Math.round(f.x * s - 1.5), Math.round(f.y * s - 1.5), 3, 3);
     }
-
-    // Real memoirs (glowing blue/gold/red)
     for (const m of memoirs) {
       miniCtx.fillStyle = m.state === 'done' ? '#facc15' : m.state === 'charging' ? '#ff4d6d' : m.tier === nextRequiredTier ? '#38bdf8' : '#7dd3fc';
-      miniCtx.beginPath(); miniCtx.arc(m.x * s, m.y * s, m.tier === nextRequiredTier ? 4.5 : 3.2, 0, Math.PI * 2); miniCtx.fill();
+      const r = m.tier === nextRequiredTier ? 4 : 3;
+      miniCtx.fillRect(Math.round(m.x * s - r / 2), Math.round(m.y * s - r / 2), r, r);
     }
-
-    // Enemies
     for (const e of enemies) {
-      miniCtx.fillStyle = e.isBoss ? '#ff2a55' : 'rgba(239,68,68,0.65)';
-      miniCtx.beginPath(); miniCtx.arc(e.x * s, e.y * s, e.isBoss ? 4.5 : 1.8, 0, Math.PI * 2); miniCtx.fill();
+      miniCtx.fillStyle = e.isBoss ? '#ff2a55' : 'rgba(239,68,68,0.68)';
+      const r = e.isBoss ? 5 : 2;
+      miniCtx.fillRect(Math.round(e.x * s - r / 2), Math.round(e.y * s - r / 2), r, r);
     }
-
-    // Player
     miniCtx.fillStyle = '#ffffff';
-    miniCtx.beginPath(); miniCtx.arc(player.x * s, player.y * s, 3.2, 0, Math.PI * 2); miniCtx.fill();
+    miniCtx.fillRect(Math.round(player.x * s - 2), Math.round(player.y * s - 2), 4, 4);
   }
 
   function loop(ts) {
@@ -2048,7 +2331,116 @@
   requestAnimationFrame(loop);
 
   // =========================================================================
-  // 11. INPUT HANDLERS
+  // 10. MOBILE TOUCH & POINTER CONTROLS (LEFT JOYSTICK + RIGHT COMBAT)
+  // =========================================================================
+  const joyZone = document.getElementById('joyZone');
+  const joyNub = document.getElementById('joyNub');
+  const JOY_MAX = 40;
+
+  function updateJoyVisual(dx, dy) {
+    joyNub.style.transform = `translate(${dx * JOY_MAX}px, ${dy * JOY_MAX}px)`;
+  }
+
+  function handleJoyMove(clientX, clientY) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const vx = clientX - cx, vy = clientY - cy;
+    const d = Math.hypot(vx, vy);
+    if (d > 2) {
+      const clamped = Math.min(d, JOY_MAX);
+      joy.dx = (vx / d) * (clamped / JOY_MAX);
+      joy.dy = (vy / d) * (clamped / JOY_MAX);
+    } else {
+      joy.dx = 0; joy.dy = 0;
+    }
+    updateJoyVisual(joy.dx, joy.dy);
+  }
+
+  joyZone.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    sfx.init();
+    joyZone.setPointerCapture(e.pointerId);
+    joy.active = true;
+    joy.id = e.pointerId;
+    handleJoyMove(e.clientX, e.clientY);
+  });
+  joyZone.addEventListener('pointermove', e => {
+    if (!joy.active || e.pointerId !== joy.id) return;
+    e.stopPropagation();
+    handleJoyMove(e.clientX, e.clientY);
+  });
+  const endJoy = e => {
+    if (e.pointerId !== joy.id) return;
+    joy.active = false; joy.id = null; joy.dx = 0; joy.dy = 0;
+    updateJoyVisual(0, 0);
+  };
+  joyZone.addEventListener('pointerup', endJoy);
+  joyZone.addEventListener('pointercancel', endJoy);
+
+  const firePad = document.getElementById('firePad');
+  const firePadNub = document.getElementById('firePadNub');
+  const FIRE_MAX = 28;
+
+  function handleFireMove(clientX, clientY) {
+    const rect = firePad.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const vx = clientX - cx, vy = clientY - cy;
+    const d = Math.hypot(vx, vy);
+    if (d > 10) {
+      const cl = Math.min(d, FIRE_MAX);
+      fireStick.hasDir = true;
+      fireStick.angle = Math.atan2(vy, vx);
+      firePadNub.style.transform = `translate(${(vx / d) * cl}px, ${(vy / d) * cl}px)`;
+    } else {
+      fireStick.hasDir = false;
+      firePadNub.style.transform = `translate(0px, 0px)`;
+    }
+  }
+
+  firePad.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    sfx.init();
+    firePad.setPointerCapture(e.pointerId);
+    fireStick.active = true;
+    fireStick.id = e.pointerId;
+    handleFireMove(e.clientX, e.clientY);
+  });
+  firePad.addEventListener('pointermove', e => {
+    if (!fireStick.active || e.pointerId !== fireStick.id) return;
+    e.stopPropagation();
+    handleFireMove(e.clientX, e.clientY);
+  });
+  const endFire = e => {
+    if (e.pointerId !== fireStick.id) return;
+    fireStick.active = false; fireStick.id = null; fireStick.hasDir = false;
+    firePadNub.style.transform = `translate(0px, 0px)`;
+  };
+  firePad.addEventListener('pointerup', endFire);
+  firePad.addEventListener('pointercancel', endFire);
+
+  document.getElementById('btnTouchDash').addEventListener('pointerdown', e => {
+    e.stopPropagation(); sfx.init(); triggerDash();
+  });
+  document.getElementById('btnTouchInteract').addEventListener('pointerdown', e => {
+    e.stopPropagation(); sfx.init(); tryInteract();
+  });
+  document.getElementById('interactHint').addEventListener('pointerdown', e => {
+    e.stopPropagation(); tryInteract();
+  });
+
+  document.getElementById('slot-0').addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    if (state === 'playing' && player) { player.activeSlot = 0; sfx.uiClick(); updateHUD(); }
+  });
+  document.getElementById('slot-1').addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    if (state === 'playing' && player && player.slots[1]) { player.activeSlot = 1; sfx.uiClick(); updateHUD(); }
+  });
+
+  // =========================================================================
+  // 11. DESKTOP KEYBOARD, MOUSE & MENU NAVIGATION
   // =========================================================================
   window.addEventListener('keydown', e => {
     keys[e.code] = true;
@@ -2057,43 +2449,22 @@
       if (e.code === 'Digit1') { player.activeSlot = 0; updateHUD(); }
       if (e.code === 'Digit2' && player.slots[1]) { player.activeSlot = 1; updateHUD(); }
       if (e.code === 'KeyQ' && player.slots[1]) { player.activeSlot = 1 - player.activeSlot; updateHUD(); }
-      if ((e.code === 'Space' || e.code === 'ShiftLeft') && player.dashCd <= 0) {
-        e.preventDefault();
-        let dx = 0, dy = 0;
-        if (keys['KeyW'] || keys['ArrowUp']) dy -= 1;
-        if (keys['KeyS'] || keys['ArrowDown']) dy += 1;
-        if (keys['KeyA'] || keys['ArrowLeft']) dx -= 1;
-        if (keys['KeyD'] || keys['ArrowRight']) dx += 1;
-        if (dx === 0 && dy === 0) {
-          const a = Math.atan2(mouse.worldY - player.y, mouse.worldX - player.x);
-          dx = Math.cos(a); dy = Math.sin(a);
-        } else {
-          const l = Math.hypot(dx, dy); dx /= l; dy /= l;
-        }
-        player.dashVx = dx * 620;
-        player.dashVy = dy * 620;
-        player.dashTimer = 0.16;
-        player.dashCd = player.dashCdBase;
-        sfx.dash();
-      }
+      if (e.code === 'Space' || e.code === 'ShiftLeft') { e.preventDefault(); triggerDash(); }
       if (e.code === 'KeyM') toggleMute();
-      if (e.code === 'Escape' || e.code === 'KeyP') togglePause();
+      if (e.code === 'Escape' || e.code === 'KeyP') openPause();
     } else if (state === 'paused' && (e.code === 'Escape' || e.code === 'KeyP')) {
-      togglePause();
+      closePause();
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
-  canvas.addEventListener('mousemove', e => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  });
+  canvas.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
   canvas.addEventListener('mousedown', e => {
     if (e.button === 0 && state === 'playing') { sfx.init(); mouse.down = true; }
   });
   window.addEventListener('mouseup', () => { mouse.down = false; });
   window.addEventListener('wheel', () => {
-    if (state === 'playing' && player.slots[1]) {
+    if (state === 'playing' && player?.slots[1]) {
       player.activeSlot = 1 - player.activeSlot;
       updateHUD();
     }
@@ -2101,37 +2472,88 @@
 
   function toggleMute() {
     sfx.muted = !sfx.muted;
-    document.getElementById('btnMute').textContent = sfx.muted ? '🔇 Выкл' : '🔊 Blip8';
-  }
-  function togglePause() {
-    if (state === 'playing') {
-      state = 'paused';
-      document.getElementById('btnPause').textContent = '▶ Играть';
-      showToast('ПАУЗА (нажмите P или Esc)', 999);
-    } else if (state === 'paused') {
-      state = 'playing';
-      document.getElementById('btnPause').textContent = '⏸ Пауза';
-      document.getElementById('toast').classList.remove('show');
-    }
+    document.getElementById('muteIcon').src = `${ICON_BASE}/${sfx.muted ? 'audioOff' : 'audioOn'}.png`;
+    const setBtn = document.getElementById('setSound');
+    setBtn.textContent = sfx.muted ? 'ВЫКЛ' : 'ВКЛ';
+    setBtn.classList.toggle('on', !sfx.muted);
   }
 
-  document.getElementById('btnStart').onclick = () => {
-    sfx.init();
-    document.getElementById('startOverlay').classList.remove('open');
-    initRun();
+  function openPause() {
+    if (state !== 'playing') return;
+    state = 'paused';
+    mouse.down = false; fireStick.active = false;
+    updateMobileVisibility();
+    document.getElementById('pauseOverlay').classList.add('open');
+  }
+  function closePause() {
+    if (state !== 'paused') return;
     state = 'playing';
-  };
-  document.getElementById('btnRestart').onclick = () => {
-    sfx.init();
+    document.getElementById('pauseOverlay').classList.remove('open');
+    updateMobileVisibility();
+  }
+  function returnToMainMenu() {
+    state = 'menu';
+    mouse.down = false; fireStick.active = false;
+    document.getElementById('pauseOverlay').classList.remove('open');
+    document.getElementById('endOverlay').classList.remove('open');
+    document.getElementById('hud').style.display = 'none';
+    document.getElementById('interactHint').style.display = 'none';
+    updateMobileVisibility();
+    showMenuTab('menuHome');
+    document.getElementById('mainMenuOverlay').classList.add('open');
+  }
+
+  function showMenuTab(id) {
+    ['menuHome', 'menuCodex', 'menuSettings'].forEach(k => {
+      document.getElementById(k).style.display = (k === id) ? 'block' : 'none';
+    });
+  }
+
+  function startNewRun() {
+    sfx.init(); sfx.uiClick();
+    document.getElementById('mainMenuOverlay').classList.remove('open');
+    document.getElementById('pauseOverlay').classList.remove('open');
     document.getElementById('endOverlay').classList.remove('open');
     initRun();
     state = 'playing';
+    updateMobileVisibility();
+  }
+
+  document.getElementById('btnStart').onclick = startNewRun;
+  document.getElementById('btnRestart').onclick = startNewRun;
+  document.getElementById('btnPauseRestart').onclick = startNewRun;
+  document.getElementById('btnResume').onclick = () => { sfx.uiClick(); closePause(); };
+  document.getElementById('btnToMainMenu').onclick = () => { sfx.uiClick(); returnToMainMenu(); };
+  document.getElementById('btnEndMainMenu').onclick = () => { sfx.uiClick(); returnToMainMenu(); };
+
+  document.getElementById('btnOpenCodex').onclick = () => { sfx.uiClick(); showMenuTab('menuCodex'); };
+  document.getElementById('btnCodexBack').onclick = () => { sfx.uiClick(); showMenuTab('menuHome'); };
+  document.getElementById('btnOpenSettings').onclick = () => { sfx.uiClick(); showMenuTab('menuSettings'); };
+  document.getElementById('btnSettingsBack').onclick = () => { sfx.uiClick(); showMenuTab('menuHome'); };
+
+  document.getElementById('setSound').onclick = () => { toggleMute(); sfx.uiClick(); };
+  document.getElementById('setMobileUI').onclick = () => {
+    sfx.uiClick();
+    const order = ['always', 'auto', 'off'];
+    const labels = { always: 'ВСЕГДА', auto: 'АВТО', off: 'СКРЫТЬ' };
+    settings.mobileMode = order[(order.indexOf(settings.mobileMode) + 1) % order.length];
+    const btn = document.getElementById('setMobileUI');
+    btn.textContent = labels[settings.mobileMode];
+    btn.classList.toggle('on', settings.mobileMode !== 'off');
   };
-  document.getElementById('btnEquip0').onclick = () => closeLootModal(0);
-  document.getElementById('btnEquip1').onclick = () => closeLootModal(1);
-  document.getElementById('btnLeaveLoot').onclick = () => closeLootModal(null);
+  document.getElementById('setAutoAim').onclick = () => {
+    sfx.uiClick();
+    settings.autoAim = !settings.autoAim;
+    const btn = document.getElementById('setAutoAim');
+    btn.textContent = settings.autoAim ? 'ВКЛ' : 'ВЫКЛ';
+    btn.classList.toggle('on', settings.autoAim);
+  };
+
+  document.getElementById('btnEquip0').onclick = () => { sfx.uiClick(); closeLootModal(0); };
+  document.getElementById('btnEquip1').onclick = () => { sfx.uiClick(); closeLootModal(1); };
+  document.getElementById('btnLeaveLoot').onclick = () => { sfx.uiClick(); closeLootModal(null); };
   document.getElementById('btnMute').onclick = toggleMute;
-  document.getElementById('btnPause').onclick = togglePause;
+  document.getElementById('btnPause').onclick = () => { sfx.uiClick(); openPause(); };
 })();
 </script>
 </body>
