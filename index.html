@@ -7,7 +7,7 @@
 <style>
   :root {
     --black: #050507;
-    --panel: rgba(8, 8, 12, 0.88);
+    --panel: rgba(8, 8, 12, 0.90);
     --panel-solid: #09090d;
     --panel-2: #111118;
     --border: #2c2c3d;
@@ -62,7 +62,7 @@
     border-image-source: var(--ui-border-hi-img);
     border-image-slice: 16;
     border-image-repeat: stretch;
-    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.92);
     image-rendering: pixelated;
   }
   .sprite-frame-red {
@@ -160,7 +160,7 @@
     font-size: 8.5px; color: #7dd3fc; margin-top: 3px; font-weight: 900; text-align: center;
   }
 
-  /* TOP-RIGHT: Weapon Slots + Sprite Action Buttons + Vision Minimap */
+  /* TOP-RIGHT: Weapon Slots + Sprite Action Buttons + Gothic Sprite Minimap */
   .hud-tr {
     position: absolute;
     top: max(6px, env(safe-area-inset-top));
@@ -195,7 +195,7 @@
   .w-meta { font-size: 8px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .w-curse { font-size: 7.5px; color: #ff6b81; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  .tr-subrow { display: flex; align-items: flex-start; gap: 4px; }
+  .tr-subrow { display: flex; align-items: flex-start; gap: 5px; }
   .icon-actions { display: flex; flex-direction: column; gap: 4px; pointer-events: auto; }
   .sprite-icon-btn {
     width: 28px; height: 28px; padding: 0;
@@ -207,12 +207,19 @@
   .sprite-icon-btn .btn-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.78; }
   .sprite-icon-btn .btn-fg { width: 14px; height: 14px; position: relative; z-index: 1; }
 
+  /* Styled Gothic Sprite Minimap */
   #minimapWrap {
-    width: 78px; height: 78px; padding: 0; overflow: hidden;
+    width: 88px; height: 88px; padding: 0;
+    position: relative; overflow: hidden;
+    background: #07060a;
   }
   #minimapCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .mm-compass {
+    position: absolute; width: 11px; height: 11px; opacity: 0.7; pointer-events: none;
+  }
+  .mm-n { top: 1px; left: 50%; transform: translateX(-50%); }
 
-  /* ===================== CUSTOMIZABLE MOBILE CONTROLS ===================== */
+  /* ===================== CUSTOMIZABLE MOBILE CONTROLS (UNIFIED DARK GOTHIC SPRITES) ===================== */
   #mobileControls {
     position: fixed; inset: 0; pointer-events: none;
     z-index: 12; display: none;
@@ -238,7 +245,7 @@
     width: 102px; height: 102px; position: relative;
     display: flex; align-items: center; justify-content: center;
   }
-  #joyBaseImg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.62; pointer-events: none; }
+  #joyBaseImg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.7; pointer-events: none; }
   #joyNub {
     width: 44px; height: 44px; position: relative;
     display: flex; align-items: center; justify-content: center;
@@ -249,7 +256,7 @@
   #firePad { width: 92px; height: 92px; }
   #firePadBg {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    opacity: 0.68; pointer-events: none;
+    opacity: 0.72; pointer-events: none;
     filter: sepia(1) hue-rotate(-50deg) saturate(3.2);
   }
   #firePadNub {
@@ -263,13 +270,28 @@
   }
   #firePadNub .fn-fg { width: 22px; height: 22px; position: relative; z-index: 1; }
 
-  .touch-btn { width: 50px; height: 50px; transition: transform 0.06s, opacity 0.12s; }
+  /* Dash & Pickup/Interact Buttons with Unified Kenney Adventure + Mobile Sprites */
+  .touch-btn { width: 52px; height: 52px; transition: transform 0.06s, opacity 0.12s; }
   .touch-btn:active { transform: scale(0.91); }
-  .touch-btn .t-bg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.66; pointer-events: none; }
-  .touch-btn .t-fg { width: 22px; height: 22px; position: relative; z-index: 1; pointer-events: none; }
-  #btnTouchInteract { opacity: 0.38; }
-  #btnTouchInteract.ready { opacity: 1; filter: drop-shadow(0 0 7px rgba(245, 197, 66, 0.95)); }
-  #btnTouchDash.cd { opacity: 0.36; }
+  .touch-btn .t-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    opacity: 0.9; pointer-events: none;
+    filter: brightness(0.65) contrast(1.15);
+  }
+  .touch-btn .t-ring {
+    position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px);
+    opacity: 0.42; pointer-events: none;
+  }
+  .touch-btn .t-fg {
+    width: 24px; height: 24px; position: relative; z-index: 1; pointer-events: none;
+    object-fit: contain;
+  }
+  #btnTouchInteract { opacity: 0.42; }
+  #btnTouchInteract.ready {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(245, 197, 66, 0.95));
+  }
+  #btnTouchDash.cd { opacity: 0.35; }
 
   /* Custom Controls Editor Bar */
   #customEditorBar {
@@ -307,22 +329,22 @@
     pointer-events: auto; cursor: pointer;
   }
 
-  /* ===================== OVERLAYS, MENUS & UPGRADES ===================== */
+  /* ===================== OVERLAYS, MENUS, JOURNAL & PAUSE TABS ===================== */
   .overlay {
     position: fixed; inset: 0;
-    background: rgba(4, 4, 6, 0.82);
+    background: rgba(4, 4, 6, 0.84);
     display: none; align-items: center; justify-content: center;
     z-index: 30; padding: 12px;
   }
   .overlay.open { display: flex; }
 
   .menu-panel {
-    padding: 18px 20px;
-    width: min(480px, 94vw);
+    padding: 16px 18px;
+    width: min(500px, 95vw);
     max-height: 92vh; overflow-y: auto;
     text-align: center;
   }
-  .menu-panel.wide { width: min(690px, 95vw); }
+  .menu-panel.wide { width: min(720px, 96vw); }
 
   .menu-sprites-banner {
     display: flex; align-items: flex-end; justify-content: center; gap: 14px;
@@ -332,7 +354,7 @@
   .menu-sprites-banner img.hero { height: 48px; }
   .kenney-divider {
     width: 210px; height: 14px; object-fit: contain;
-    opacity: 0.5; margin: 6px auto 12px; display: block;
+    opacity: 0.5; margin: 6px auto 10px; display: block;
     filter: invert(1);
   }
   .title-logo {
@@ -356,17 +378,75 @@
   .m-btn:hover { border-color: var(--crimson); background: #19131c; }
   .m-btn.primary { background: #b81d2d; border-color: #ff6b81; color: #fff; }
 
-  .codex-grid {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 8px; text-align: left; margin: 12px 0 14px;
+  /* Tabs Bar (Used in both Main Menu Journal & Pause Menu) */
+  .tabs-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin: 8px 0 12px;
   }
-  .codex-card {
+  .tab-btn {
+    padding: 8px 6px; font-family: inherit; font-size: 11px; font-weight: 900;
+    background: #12121a; border: 2px solid var(--border); color: var(--muted);
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+  }
+  .tab-btn img { width: 14px; height: 14px; object-fit: contain; opacity: 0.8; }
+  .tab-btn.active {
+    border-color: var(--crimson); background: rgba(230, 57, 70, 0.22); color: #fff;
+  }
+
+  /* Journal Grid */
+  .journal-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 8px; text-align: left; max-height: 52vh; overflow-y: auto;
+    padding-right: 2px; margin-bottom: 12px;
+  }
+  .j-card {
     background: var(--panel-2); border: 2px solid var(--border);
-    padding: 9px 10px; display: flex; gap: 8px; align-items: flex-start;
+    padding: 9px 10px; display: flex; gap: 9px; align-items: flex-start;
   }
-  .codex-card img { width: 26px; height: 26px; object-fit: contain; flex-shrink: 0; }
-  .codex-card b { display: block; font-size: 11.5px; color: #fff; margin-bottom: 2px; }
-  .codex-card p { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.35; }
+  .j-card-ico {
+    width: 34px; height: 34px; flex-shrink: 0; position: relative;
+    display: flex; align-items: center; justify-content: center;
+    background: #0a0a10; border: 1px solid #2b2b3d;
+  }
+  .j-card-ico img { width: 24px; height: 24px; object-fit: contain; }
+  .j-card-body { flex: 1; min-width: 0; }
+  .j-card-title { font-size: 11.5px; font-weight: 900; color: #fff; margin-bottom: 2px; }
+  .j-card-meta { font-size: 9.5px; color: var(--gold); font-weight: 800; margin-bottom: 3px; }
+  .j-card-desc { font-size: 10px; color: var(--muted); line-height: 1.35; }
+
+  /* Pause Inventory Layout */
+  .inv-section-title {
+    font-size: 10.5px; font-weight: 900; color: var(--gold);
+    text-align: left; letter-spacing: 1px; margin: 8px 0 6px;
+    border-bottom: 1px solid #282838; padding-bottom: 3px;
+  }
+  .inv-weapons {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px; text-align: left;
+  }
+  .inv-w-card {
+    background: var(--panel-2); border: 2px solid var(--border);
+    padding: 9px 10px;
+  }
+  .inv-w-card.active-slot { border-color: var(--crimson); }
+  .inv-stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 6px; text-align: left;
+  }
+  .inv-stat-pill {
+    background: var(--panel-2); border: 1px solid var(--border);
+    padding: 6px 8px; font-size: 10px; display: flex; justify-content: space-between;
+  }
+  .inv-stat-pill b { color: #fff; }
+  .inv-stat-pill b.pos { color: #4ade80; }
+  .inv-upgrades-list {
+    display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px;
+  }
+  .inv-up-chip {
+    background: #14141e; border: 1px solid #303044; padding: 3px 7px;
+    font-size: 9.5px; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .inv-up-chip img { width: 13px; height: 13px; object-fit: contain; }
 
   .setting-row {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -418,7 +498,7 @@
   @media (min-width: 820px) {
     .hud-tl { width: 196px; }
     .weapon-slot { width: 142px; }
-    #minimapWrap { width: 94px; height: 94px; }
+    #minimapWrap { width: 104px; height: 104px; }
   }
   @media (max-width: 580px) {
     .cards-row { grid-template-columns: 1fr; }
@@ -477,13 +557,13 @@
     <div id="ritualProgress">В круге: 0/30с</div>
   </div>
 
-  <!-- TOP-RIGHT: WEAPON SLOTS + SPRITE BUTTONS + VISION MINIMAP -->
+  <!-- TOP-RIGHT: WEAPON SLOTS + SPRITE BUTTONS + SPRITE MINIMAP -->
   <div class="hud-tr">
     <div class="weapon-slots">
       <div class="sprite-frame weapon-slot selected" id="slot-0">
         <span class="slot-key">1</span>
         <div class="w-icon-wrap">
-          <img class="w-icon-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/button_square.png" alt="" />
+          <img class="w-icon-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/button_square.png" alt="" />
           <img class="w-icon px" id="slot0-icon" data-gun="pistol.png" alt="" />
         </div>
         <div class="w-info">
@@ -495,7 +575,7 @@
       <div class="sprite-frame weapon-slot" id="slot-1">
         <span class="slot-key">2</span>
         <div class="w-icon-wrap">
-          <img class="w-icon-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/button_square.png" alt="" />
+          <img class="w-icon-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/button_square.png" alt="" />
           <img class="w-icon px" id="slot1-icon" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_lock.png" alt="" />
         </div>
         <div class="w-info">
@@ -508,7 +588,7 @@
 
     <div class="tr-subrow">
       <div class="icon-actions">
-        <button class="sprite-icon-btn" id="btnPause" title="Пауза">
+        <button class="sprite-icon-btn" id="btnPause" title="Пауза / Инвентарь">
           <img class="btn-bg px" data-kenney="ui/UI%20Pack%20-%20Adventure/panel_grey_dark.png" alt="" />
           <img class="btn-fg px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_pause.png" alt="Пауза" />
         </button>
@@ -518,39 +598,44 @@
         </button>
       </div>
       <div id="minimapWrap" class="sprite-frame">
-        <canvas id="minimapCanvas" width="96" height="96"></canvas>
+        <canvas id="minimapCanvas" width="112" height="112"></canvas>
+        <img class="mm-compass mm-n px" data-kenney="ui/UI%20Pack%20-%20Adventure/minimap_compass_future_n.png" alt="" />
       </div>
     </div>
   </div>
 </div>
 
-<!-- ===================== CUSTOMIZABLE MOBILE CONTROLS ===================== -->
+<!-- ===================== CUSTOMIZABLE MOBILE CONTROLS (UNIFIED SPRITES) ===================== -->
 <div id="mobileControls">
   <div id="joyZone" class="ctrl-item" data-ctrl="joy">
     <div id="joyBase">
-      <img id="joyBaseImg" class="px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/joystick_circle_pad_a.png" alt="" />
+      <img id="joyBaseImg" class="px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/joystick_circle_pad_a.png" alt="" />
       <div id="joyNub">
-        <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/joystick_circle_nub_a.png" alt="" />
+        <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/joystick_circle_nub_a.png" alt="" />
       </div>
     </div>
   </div>
 
   <div id="firePad" class="ctrl-item" data-ctrl="fire" title="Огонь / Прицел">
-    <img id="firePadBg" class="px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/joystick_circle_pad_a.png" alt="" />
+    <img id="firePadBg" class="px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/joystick_circle_pad_a.png" alt="" />
     <div id="firePadNub">
-      <img class="fn-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/joystick_circle_nub_a.png" alt="" />
+      <img class="fn-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/joystick_circle_nub_a.png" alt="" />
       <img class="fn-fg px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_fire.png" alt="Огонь" />
     </div>
   </div>
 
+  <!-- Dash Button (Unified Dark Round Sprite + Kenney Fast-Dash Sprite) -->
   <div id="btnTouchDash" class="ctrl-item touch-btn" data-ctrl="dash" title="Рывок">
-    <img class="t-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/button_circle.png" alt="" />
-    <img class="t-fg px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_jump.png" alt="Рывок" />
+    <img class="t-bg px" data-kenney="ui/UI%20Pack%20-%20Adventure/round_grey_dark.png" alt="" />
+    <img class="t-ring px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/button_circle.png" alt="" />
+    <img class="t-fg px" data-kenney="icons/Game%20Icons/White/2x/fastForward.png" alt="Рывок" />
   </div>
 
+  <!-- Interact / Pickup Button (Unified Dark Round Sprite + Open/Grab Sprite) -->
   <div id="btnTouchInteract" class="ctrl-item touch-btn" data-ctrl="interact" title="Алтарь / Сундук">
-    <img class="t-bg px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20A/button_circle.png" alt="" />
-    <img class="t-fg px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_hand.png" alt="E" />
+    <img class="t-bg px" data-kenney="ui/UI%20Pack%20-%20Adventure/round_grey_dark.png" alt="" />
+    <img class="t-ring px" data-kenney="ui/Mobile%20Controls/Sprites/Style%20B/button_circle.png" alt="" />
+    <img class="t-fg px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_key.png" alt="E" />
   </div>
 </div>
 
@@ -581,7 +666,7 @@
 <div id="toast" class="sprite-frame-red"></div>
 <div id="interactHint" class="sprite-frame">[E] Взаимодействовать</div>
 
-<!-- ===================== MAIN MENU ===================== -->
+<!-- ===================== MAIN MENU & JOURNAL ===================== -->
 <div class="overlay open" id="mainMenuOverlay">
   <div class="menu-panel sprite-frame-hi" id="menuHome">
     <div class="menu-sprites-banner">
@@ -600,9 +685,9 @@
         <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_play.png" alt="" />
         НАЧАТЬ ЗАБЕГ
       </button>
-      <button class="m-btn" id="btnOpenCodex">
-        <img class="px" data-kenney="icons/Game%20Icons/White/2x/information.png" alt="" />
-        КОДЕКС И ПРАВИЛА
+      <button class="m-btn" id="btnOpenJournal">
+        <img class="px" data-kenney="icons/Game%20Icons/White/2x/menuList.png" alt="" />
+        ЖУРНАЛ (ОРУЖИЯ • ПРОКЛЯТЬЯ • УЛУЧШЕНИЯ)
       </button>
       <button class="m-btn" id="btnOpenSettings">
         <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_cog.png" alt="" />
@@ -611,111 +696,127 @@
     </div>
   </div>
 
-  <!-- CODEX -->
-  <div class="menu-panel wide sprite-frame-hi" id="menuCodex" style="display:none;">
-    <h2 style="margin:0;letter-spacing:2px;">КОДЕКС CURSE</h2>
+  <!-- JOURNAL (WEAPONS / CURSES / UPGRADES) -->
+  <div class="menu-panel wide sprite-frame-hi" id="menuJournal" style="display:none;">
+    <h2 style="margin:0;letter-spacing:2px;">ЖУРНАЛ CURSE</h2>
     <img class="kenney-divider px" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
-    <div class="codex-grid">
-      <div class="codex-card">
-        <img class="px" data-kenney="2d/Rune%20Pack/Blue/Slab/runeBlue_slab_011.png" alt="" />
-        <div>
-          <b>5 Алтарей (I → V)</b>
-          <p>Активируйте светящийся алтарь по порядку: появится небольшой круг — нужно простоять в нём 30 секунд и убить босса.</p>
-        </div>
-      </div>
-      <div class="codex-card">
-        <img class="px" data-kenney="2d/Rune%20Pack/Grey/Slab/runeGrey_slab_007.png" alt="" />
-        <div>
-          <b>Фейковые алтари</b>
-          <p>Серые плиты без свечения. Активация навсегда отнимает -25% от макс. ХП (100 → 75) и вызывает засаду!</p>
-        </div>
-      </div>
-      <div class="codex-card">
-        <img class="px" data-d0x72="coin_anim_f0.png" alt="" />
-        <div>
-          <b>Монеты и сундуки</b>
-          <p>1 убийство = 1 монета. Первый сундук стоит 25 монет; с каждым новым алтарём цена растёт в 2 раза, а орды усиливаются.</p>
-        </div>
-      </div>
-      <div class="codex-card">
-        <img class="px" data-gun="shotgun.png" alt="" />
-        <div>
-          <b>Автоатака и обзор</b>
-          <p>На минимапе видно только то, что видит герой. Жмите Огонь для автонаводки или тяните стик для ручного прицела.</p>
-        </div>
-      </div>
+    <div class="tabs-bar">
+      <button class="tab-btn active" id="jTabWeapons">
+        <img class="px" data-gun="pistol.png" alt="" />ОРУЖИЯ
+      </button>
+      <button class="tab-btn" id="jTabCurses">
+        <img class="px" data-d0x72="skull.png" alt="" />ПРОКЛЯТЬЯ
+      </button>
+      <button class="tab-btn" id="jTabUpgrades">
+        <img class="px" data-kenney="ui/UI%20Pack%20-%20Adventure/minimap_icon_star_yellow.png" alt="" />УЛУЧШЕНИЯ
+      </button>
     </div>
-    <button class="m-btn" id="btnCodexBack">
+    <div class="journal-grid" id="journalContent"></div>
+    <button class="m-btn" id="btnJournalBack">
       <img class="px" data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
       НАЗАД В МЕНЮ
     </button>
   </div>
 
-  <!-- SETTINGS -->
+  <!-- MAIN MENU SETTINGS -->
   <div class="menu-panel sprite-frame-hi" id="menuSettings" style="display:none;">
     <h2 style="margin:0;letter-spacing:2px;">НАСТРОЙКИ</h2>
     <img class="kenney-divider px" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
-    <div class="setting-row">
-      <span>Звуковые эффекты</span>
-      <button class="seg-btn on" id="setSound">ВКЛ</button>
-    </div>
-    <div class="setting-row">
-      <span>Кнопки на экране</span>
-      <button class="seg-btn on" id="setMobileUI">ВСЕГДА</button>
-    </div>
-    <div class="setting-row">
-      <span>Автонаводка (если не целиться)</span>
-      <button class="seg-btn on" id="setAutoAim">ВКЛ</button>
-    </div>
-    <div class="setting-row">
-      <span>Автострельба сама (без нажатия)</span>
-      <button class="seg-btn" id="setAutoFire">ВЫКЛ</button>
-    </div>
-    <div class="setting-row">
-      <span>Расположение и размер кнопок</span>
-      <button class="seg-btn on" id="btnOpenCustomEditor">НАСТРОИТЬ</button>
-    </div>
-    <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Клавиши ПК (клик для смены)</span>
-        <button class="seg-btn" id="btnResetKeys">СБРОС ПК</button>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="seg-btn" id="bindDash">Рывок: Space</button>
-        <button class="seg-btn" id="bindInteract">Алтарь: E</button>
-        <button class="seg-btn" id="bindSwap">Слот: Q</button>
-        <button class="seg-btn" id="bindFire">Автоогонь: F</button>
-      </div>
-    </div>
+    <div id="settingsMountMain"></div>
     <button class="m-btn" id="btnSettingsBack" style="margin-top:8px;">
       <img class="px" data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
-      НАЗАД
+      НАЗАД В МЕНЮ
     </button>
   </div>
 </div>
 
-<!-- ===================== PAUSE MENU ===================== -->
+<!-- ===================== SHARED SETTINGS TEMPLATE ===================== -->
+<div id="sharedSettingsBlock" style="display:none;">
+  <div class="setting-row">
+    <span>Звуковые эффекты</span>
+    <button class="seg-btn on" id="setSound">ВКЛ</button>
+  </div>
+  <div class="setting-row">
+    <span>Кнопки на экране</span>
+    <button class="seg-btn on" id="setMobileUI">ВСЕГДА</button>
+  </div>
+  <div class="setting-row">
+    <span>Автонаводка (если не целиться)</span>
+    <button class="seg-btn on" id="setAutoAim">ВКЛ</button>
+  </div>
+  <div class="setting-row">
+    <span>Автострельба сама (без нажатия)</span>
+    <button class="seg-btn" id="setAutoFire">ВЫКЛ</button>
+  </div>
+  <div class="setting-row">
+    <span>Расположение и размер кнопок</span>
+    <button class="seg-btn on" id="btnOpenCustomEditor">НАСТРОИТЬ</button>
+  </div>
+  <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:6px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span>Клавиши ПК (клик для смены)</span>
+      <button class="seg-btn" id="btnResetKeys">СБРОС ПК</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      <button class="seg-btn" id="bindDash">Рывок: Space</button>
+      <button class="seg-btn" id="bindInteract">Алтарь: E</button>
+      <button class="seg-btn" id="bindSwap">Слот: Q</button>
+      <button class="seg-btn" id="bindFire">Огонь: F</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PAUSE MENU (3 TABS: ПРОДОЛЖИТЬ / ИНВЕНТАРЬ / НАСТРОЙКИ) ===================== -->
 <div class="overlay" id="pauseOverlay">
-  <div class="menu-panel sprite-frame-hi" style="max-width:360px;">
+  <div class="menu-panel wide sprite-frame-hi" style="max-width:600px;">
     <h2 style="margin:0;letter-spacing:3px;">ПАУЗА</h2>
     <img class="kenney-divider px" data-kenney="ui/Fantasy%20UI%20Borders/Divider/divider-002.png" alt="" />
-    <div class="menu-btn-stack">
-      <button class="m-btn primary" id="btnResume">
-        <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_play.png" alt="" />
-        ПРОДОЛЖИТЬ
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" id="pTabResume">
+        <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_play.png" alt="" />ПРОДОЛЖИТЬ
       </button>
-      <button class="m-btn" id="btnPauseSettings">
-        <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_cog.png" alt="" />
-        НАСТРОЙКИ / КНОПКИ
+      <button class="tab-btn" id="pTabInventory">
+        <img class="px" data-d0x72="chest_full_open_anim_f0.png" alt="" />ИНВЕНТАРЬ
       </button>
-      <button class="m-btn" id="btnPauseRestart">
-        <img class="px" data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
-        НАЧАТЬ ЗАНОВО
+      <button class="tab-btn" id="pTabSettings">
+        <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_cog.png" alt="" />НАСТРОЙКИ
       </button>
-      <button class="m-btn" id="btnToMainMenu">
-        <img class="px" data-kenney="icons/Game%20Icons/White/2x/home.png" alt="" />
-        ГЛАВНОЕ МЕНЮ
-      </button>
+    </div>
+
+    <!-- Tab 1: Продолжить -->
+    <div id="pausePanelResume">
+      <div class="menu-btn-stack" style="max-width:340px;margin:10px auto 0;">
+        <button class="m-btn primary" id="btnResume">
+          <img class="px" data-kenney="ui/Mobile%20Controls/Sprites/Icons/icon_play.png" alt="" />
+          ВЕРНУТЬСЯ В БОЙ
+        </button>
+        <button class="m-btn" id="btnPauseRestart">
+          <img class="px" data-kenney="icons/Game%20Icons/White/2x/return.png" alt="" />
+          НАЧАТЬ ЗАНОВО
+        </button>
+        <button class="m-btn" id="btnToMainMenu">
+          <img class="px" data-kenney="icons/Game%20Icons/White/2x/home.png" alt="" />
+          ГЛАВНОЕ МЕНЮ
+        </button>
+      </div>
+    </div>
+
+    <!-- Tab 2: Инвентарь -->
+    <div id="pausePanelInventory" style="display:none;max-height:58vh;overflow-y:auto;">
+      <div class="inv-section-title">ЭКИПИРОВАННОЕ ОРУЖИЕ И ПРОКЛЯТЬЯ</div>
+      <div class="inv-weapons" id="invWeapons"></div>
+
+      <div class="inv-section-title">ХАРАКТЕРИСТИКИ И БОНУСЫ</div>
+      <div class="inv-stats-grid" id="invStats"></div>
+
+      <div class="inv-section-title">СОБРАННЫЕ УЛУЧШЕНИЯ</div>
+      <div class="inv-upgrades-list" id="invUpgrades"></div>
+    </div>
+
+    <!-- Tab 3: Настройки -->
+    <div id="pausePanelSettings" style="display:none;max-height:58vh;overflow-y:auto;">
+      <div id="settingsMountPause"></div>
     </div>
   </div>
 </div>
@@ -739,7 +840,7 @@
   <div class="menu-panel sprite-frame-hi" style="max-width:440px;">
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;">
       <img class="px" style="width:26px;height:26px;" data-d0x72="chest_full_open_anim_f2.png" alt="" />
-      <h2 style="margin:0;color:var(--gold);letter-spacing:1.5px;font-size:17px;">СУНДУК ОТКРЫТ</h2>
+      <h2 id="lootTitle" style="margin:0;color:var(--gold);letter-spacing:1.5px;font-size:17px;">СУНДУК ОТКРЫТ</h2>
     </div>
     <div class="loot-box" id="lootDetails"></div>
     <div class="loot-actions">
@@ -791,9 +892,9 @@
   document.querySelectorAll('img[data-gun]').forEach(img => { img.src = `${GUNS_RAW}/${img.dataset.gun}`; });
 
   // =========================================================================
-  // 2. CLEAN MODERN SOFT-FILTERED WEBAUDIO ENGINE (NO 90s BEEPS, NO STUTTER)
+  // 2. BALANCED CRISP & PUNCHY MODERN AUDIO ENGINE (BRIGHTER, NO 90s BEEPS)
   // =========================================================================
-  class ModernAudioEngine {
+  class CrispAudioEngine {
     constructor() {
       this.ctx = null;
       this.master = null;
@@ -805,36 +906,33 @@
       if (!this.ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         this.ctx = new AC();
-        // Smooth dynamics limiter + soft master gain so sounds never clip or fatigue ears
         const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.value = -16;
-        comp.knee.value = 18;
-        comp.ratio.value = 6;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.12;
+        comp.threshold.value = -14;
+        comp.knee.value = 16;
+        comp.ratio.value = 5;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.1;
 
         this.master = this.ctx.createGain();
-        this.master.gain.value = 0.65;
+        this.master.gain.value = 0.80;
         this.master.connect(comp);
         comp.connect(this.ctx.destination);
 
-        // Smooth pink-ish filtered white noise buffer (natural acoustics, not harsh 8-bit LFSR)
+        // Crisp natural noise buffer
         const sr = this.ctx.sampleRate;
         const len = Math.floor(sr * 0.5);
         this.noiseBuf = this.ctx.createBuffer(1, len, sr);
         const d = this.noiseBuf.getChannelData(0);
-        let b0 = 0, b1 = 0, b2 = 0;
+        let b0 = 0, b1 = 0;
         for (let i = 0; i < len; i++) {
-          const white = Math.random() * 2 - 1;
-          b0 = 0.997 * b0 + white * 0.029;
-          b1 = 0.985 * b1 + white * 0.032;
-          b2 = 0.950 * b2 + white * 0.048;
-          d[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + white * 0.18) * 1.4));
+          const w = Math.random() * 2 - 1;
+          b0 = 0.92 * b0 + w * 0.16;
+          b1 = 0.72 * b1 + w * 0.30;
+          d[i] = Math.max(-1, Math.min(1, (b0 + b1 + w * 0.42) * 1.15));
         }
       }
       if (this.ctx.state === 'suspended') this.ctx.resume();
     }
-    // Rate-limit each SFX channel so rapid hits/pickups NEVER stutter or stack loudly
     _canPlay(key, minGapMs) {
       if (this.muted) return false;
       const now = performance.now();
@@ -843,10 +941,8 @@
       this.init();
       return true;
     }
-    _jitter(base, pct = 0.06) {
-      return base * (1 + (Math.random() * 2 - 1) * pct);
-    }
-    _softTone({ type = 'sine', f0 = 200, f1 = 80, dur = 0.12, vol = 0.16, delay = 0, lp = 1800, attack = 0.006 }) {
+    _jitter(base, pct = 0.05) { return base * (1 + (Math.random() * 2 - 1) * pct); }
+    _tone({ type = 'triangle', f0 = 320, f1 = 110, dur = 0.11, vol = 0.18, delay = 0, lp = 3000, attack = 0.003 }) {
       const t = this.ctx.currentTime + delay;
       const osc = this.ctx.createOscillator();
       const filter = this.ctx.createBiquadFilter();
@@ -862,7 +958,7 @@
       osc.connect(filter); filter.connect(gain); gain.connect(this.master);
       osc.start(t); osc.stop(t + dur + 0.015);
     }
-    _softNoise({ dur = 0.09, vol = 0.15, freq = 900, q = 0.9, filterType = 'lowpass', delay = 0, attack = 0.004 }) {
+    _noise({ dur = 0.09, vol = 0.18, freq = 1800, q = 0.7, filterType = 'bandpass', delay = 0, attack = 0.002 }) {
       const t = this.ctx.currentTime + delay;
       const src = this.ctx.createBufferSource();
       src.buffer = this.noiseBuf;
@@ -880,105 +976,107 @@
 
     uiClick() {
       if (!this._canPlay('ui', 40)) return;
-      this._softTone({ type: 'sine', f0: 520, f1: 360, dur: 0.045, vol: 0.08, lp: 1400 });
+      this._tone({ type: 'triangle', f0: 660, f1: 440, dur: 0.045, vol: 0.11, lp: 2800 });
     }
     shootPistol() {
-      if (!this._canPlay('pistol', 70)) return;
-      this._softTone({ type: 'triangle', f0: this._jitter(175), f1: 52, dur: 0.085, vol: 0.18, lp: 650, attack: 0.003 });
-      this._softNoise({ dur: 0.065, vol: 0.16, freq: this._jitter(1150), filterType: 'bandpass', q: 0.7 });
+      if (!this._canPlay('pistol', 65)) return;
+      this._tone({ type: 'triangle', f0: this._jitter(260), f1: 68, dur: 0.09, vol: 0.22, lp: 1800 });
+      this._noise({ dur: 0.075, vol: 0.24, freq: this._jitter(2200), filterType: 'bandpass', q: 0.6 });
     }
     shootSMG() {
-      if (!this._canPlay('smg', 65)) return;
-      this._softTone({ type: 'triangle', f0: this._jitter(210), f1: 75, dur: 0.055, vol: 0.11, lp: 700, attack: 0.002 });
-      this._softNoise({ dur: 0.042, vol: 0.11, freq: this._jitter(1450), filterType: 'bandpass', q: 0.8 });
+      if (!this._canPlay('smg', 58)) return;
+      this._tone({ type: 'triangle', f0: this._jitter(310), f1: 95, dur: 0.058, vol: 0.15, lp: 2100 });
+      this._noise({ dur: 0.048, vol: 0.17, freq: this._jitter(2600), filterType: 'bandpass', q: 0.75 });
     }
     shootShotgun() {
-      if (!this._canPlay('shotgun', 140)) return;
-      this._softTone({ type: 'sine', f0: this._jitter(125), f1: 34, dur: 0.19, vol: 0.28, lp: 420, attack: 0.003 });
-      this._softNoise({ dur: 0.16, vol: 0.24, freq: this._jitter(780), filterType: 'lowpass' });
+      if (!this._canPlay('shotgun', 130)) return;
+      this._tone({ type: 'sawtooth', f0: this._jitter(165), f1: 38, dur: 0.18, vol: 0.26, lp: 950 });
+      this._noise({ dur: 0.18, vol: 0.30, freq: this._jitter(1550), filterType: 'lowpass' });
     }
     shootSniper() {
-      if (!this._canPlay('sniper', 180)) return;
-      this._softTone({ type: 'triangle', f0: this._jitter(260), f1: 42, dur: 0.22, vol: 0.24, lp: 950, attack: 0.003 });
-      this._softNoise({ dur: 0.14, vol: 0.20, freq: this._jitter(1650), filterType: 'bandpass', q: 0.65 });
+      if (!this._canPlay('sniper', 160)) return;
+      this._tone({ type: 'sawtooth', f0: this._jitter(420), f1: 52, dur: 0.23, vol: 0.26, lp: 2400 });
+      this._noise({ dur: 0.16, vol: 0.28, freq: this._jitter(2800), filterType: 'bandpass', q: 0.55 });
     }
     shootMagic() {
-      if (!this._canPlay('magic', 85)) return;
-      const base = this._jitter(340, 0.08);
-      this._softTone({ type: 'sine', f0: base, f1: base * 1.45, dur: 0.15, vol: 0.12, lp: 1400, attack: 0.015 });
-      this._softNoise({ dur: 0.12, vol: 0.09, freq: 1200, filterType: 'bandpass', q: 1.8, attack: 0.015 });
+      if (!this._canPlay('magic', 80)) return;
+      const b = this._jitter(440, 0.07);
+      this._tone({ type: 'triangle', f0: b, f1: b * 1.65, dur: 0.15, vol: 0.16, lp: 3200, attack: 0.01 });
+      this._tone({ type: 'sine', f0: b * 1.5, f1: b * 2.1, dur: 0.12, vol: 0.10, lp: 3600, delay: 0.015 });
+      this._noise({ dur: 0.11, vol: 0.11, freq: 2400, filterType: 'bandpass', q: 1.5 });
     }
     hit() {
-      if (!this._canPlay('hit', 75)) return;
-      this._softTone({ type: 'sine', f0: this._jitter(145), f1: 68, dur: 0.05, vol: 0.08, lp: 500 });
+      if (!this._canPlay('hit', 65)) return;
+      this._tone({ type: 'triangle', f0: this._jitter(220), f1: 88, dur: 0.055, vol: 0.13, lp: 1400 });
+      this._noise({ dur: 0.03, vol: 0.09, freq: 1800, filterType: 'bandpass' });
     }
     kill() {
-      if (!this._canPlay('kill', 85)) return;
-      this._softTone({ type: 'sine', f0: this._jitter(135), f1: 48, dur: 0.12, vol: 0.13, lp: 480 });
-      this._softNoise({ dur: 0.09, vol: 0.09, freq: 620, filterType: 'lowpass' });
+      if (!this._canPlay('kill', 75)) return;
+      this._tone({ type: 'triangle', f0: this._jitter(190), f1: 54, dur: 0.13, vol: 0.18, lp: 1200 });
+      this._noise({ dur: 0.10, vol: 0.15, freq: 1250, filterType: 'lowpass' });
     }
     playerHurt() {
-      if (!this._canPlay('hurt', 160)) return;
-      this._softTone({ type: 'triangle', f0: 115, f1: 42, dur: 0.2, vol: 0.24, lp: 360 });
-      this._softNoise({ dur: 0.12, vol: 0.14, freq: 420, filterType: 'lowpass' });
+      if (!this._canPlay('hurt', 150)) return;
+      this._tone({ type: 'sawtooth', f0: 150, f1: 48, dur: 0.20, vol: 0.24, lp: 750 });
+      this._noise({ dur: 0.13, vol: 0.18, freq: 900, filterType: 'lowpass' });
     }
     dash() {
-      if (!this._canPlay('dash', 140)) return;
-      this._softNoise({ dur: 0.14, vol: 0.14, freq: 880, filterType: 'bandpass', q: 1.2, attack: 0.02 });
-      this._softTone({ type: 'sine', f0: 160, f1: 260, dur: 0.1, vol: 0.07, lp: 700 });
+      if (!this._canPlay('dash', 130)) return;
+      this._noise({ dur: 0.15, vol: 0.20, freq: 1650, filterType: 'bandpass', q: 1.0, attack: 0.015 });
+      this._tone({ type: 'triangle', f0: 210, f1: 380, dur: 0.10, vol: 0.10, lp: 1800 });
     }
     xp() {
-      if (!this._canPlay('xp', 95)) return;
-      this._softTone({ type: 'sine', f0: this._jitter(520, 0.08), f1: 640, dur: 0.07, vol: 0.045, lp: 1400, attack: 0.008 });
+      if (!this._canPlay('xp', 85)) return;
+      this._tone({ type: 'sine', f0: this._jitter(660, 0.07), f1: 880, dur: 0.075, vol: 0.075, lp: 2800 });
     }
     coin() {
-      if (!this._canPlay('coin', 75)) return;
-      const f = this._jitter(740, 0.05);
-      this._softTone({ type: 'sine', f0: f, f1: f * 1.25, dur: 0.11, vol: 0.075, lp: 1900, attack: 0.005 });
+      if (!this._canPlay('coin', 70)) return;
+      const f = this._jitter(988, 0.04);
+      this._tone({ type: 'triangle', f0: f, f1: f * 1.33, dur: 0.12, vol: 0.12, lp: 3800 });
+      this._tone({ type: 'sine', f0: f * 1.5, f1: f * 1.5, dur: 0.10, vol: 0.07, delay: 0.04, lp: 4000 });
     }
     locked() {
-      if (!this._canPlay('locked', 160)) return;
-      this._softTone({ type: 'triangle', f0: 130, f1: 95, dur: 0.12, vol: 0.12, lp: 420 });
+      if (!this._canPlay('locked', 150)) return;
+      this._tone({ type: 'triangle', f0: 165, f1: 110, dur: 0.13, vol: 0.16, lp: 700 });
     }
     chest() {
-      if (!this._canPlay('chest', 220)) return;
-      [392, 494, 587].forEach((f, i) =>
-        this._softTone({ type: 'sine', f0: f, f1: f, dur: 0.22, vol: 0.11, delay: i * 0.07, lp: 1600, attack: 0.012 })
+      if (!this._canPlay('chest', 200)) return;
+      [440, 554, 659, 880].forEach((f, i) =>
+        this._tone({ type: 'triangle', f0: f, f1: f, dur: 0.22, vol: 0.14, delay: i * 0.06, lp: 3200, attack: 0.008 })
       );
     }
     levelUp() {
-      if (!this._canPlay('lvl', 250)) return;
-      [330, 440, 554, 659].forEach((f, i) =>
-        this._softTone({ type: 'sine', f0: f, f1: f, dur: 0.28, vol: 0.11, delay: i * 0.075, lp: 1800, attack: 0.015 })
+      if (!this._canPlay('lvl', 220)) return;
+      [392, 494, 587, 784].forEach((f, i) =>
+        this._tone({ type: 'triangle', f0: f, f1: f, dur: 0.28, vol: 0.15, delay: i * 0.065, lp: 3400, attack: 0.01 })
       );
     }
     memoirActivate() {
-      if (!this._canPlay('memAct', 300)) return;
-      // Deep atmospheric ritual gong
-      this._softTone({ type: 'sine', f0: 110, f1: 72, dur: 0.65, vol: 0.24, lp: 450, attack: 0.02 });
-      this._softTone({ type: 'triangle', f0: 165, f1: 110, dur: 0.55, vol: 0.12, delay: 0.05, lp: 650, attack: 0.03 });
-      this._softNoise({ dur: 0.4, vol: 0.11, freq: 380, filterType: 'lowpass', attack: 0.04 });
+      if (!this._canPlay('memAct', 280)) return;
+      this._tone({ type: 'sawtooth', f0: 130, f1: 82, dur: 0.6, vol: 0.22, lp: 850, attack: 0.015 });
+      this._tone({ type: 'triangle', f0: 260, f1: 165, dur: 0.5, vol: 0.16, delay: 0.04, lp: 1800, attack: 0.02 });
+      this._noise({ dur: 0.36, vol: 0.15, freq: 720, filterType: 'lowpass', attack: 0.03 });
     }
     fakeTrap() {
-      if (!this._canPlay('trap', 250)) return;
-      this._softTone({ type: 'triangle', f0: 155, f1: 58, dur: 0.42, vol: 0.22, lp: 420 });
-      this._softTone({ type: 'sine', f0: 118, f1: 46, dur: 0.45, vol: 0.18, delay: 0.04, lp: 350 });
+      if (!this._canPlay('trap', 240)) return;
+      this._tone({ type: 'sawtooth', f0: 200, f1: 65, dur: 0.42, vol: 0.24, lp: 950 });
+      this._tone({ type: 'triangle', f0: 148, f1: 52, dur: 0.45, vol: 0.20, delay: 0.04, lp: 750 });
     }
     memoirDone() {
-      if (!this._canPlay('memDone', 300)) return;
-      [293.6, 370, 440, 587.3].forEach((f, i) =>
-        this._softTone({ type: 'sine', f0: f, f1: f, dur: 0.45, vol: 0.13, delay: i * 0.08, lp: 1600, attack: 0.02 })
+      if (!this._canPlay('memDone', 280)) return;
+      [330, 440, 554, 659, 880].forEach((f, i) =>
+        this._tone({ type: 'triangle', f0: f, f1: f, dur: 0.40, vol: 0.16, delay: i * 0.07, lp: 3200, attack: 0.012 })
       );
     }
     bossShoot() {
-      if (!this._canPlay('bshoot', 160)) return;
-      this._softTone({ type: 'sine', f0: this._jitter(190), f1: 85, dur: 0.12, vol: 0.09, lp: 550 });
+      if (!this._canPlay('bshoot', 140)) return;
+      this._tone({ type: 'triangle', f0: this._jitter(240), f1: 95, dur: 0.13, vol: 0.13, lp: 1200 });
     }
   }
-  const sfx = new ModernAudioEngine();
+  const sfx = new CrispAudioEngine();
 
   // =========================================================================
-  // 3. GITHUB SPRITES, ANIMATIONS, WEAPONS & RICH DUNGEON ENVIRONMENT PROPS
+  // 3. GITHUB SPRITES, ANIMATIONS, WEAPONS, MINIMAP ICONS & DUNGEON PROPS
   // =========================================================================
   const sprites = {};
   const anims = {};
@@ -1023,11 +1121,21 @@
   loadAnim('boss5_run', 'big_demon_run_anim', 4);
 
   loadAnim('chest',          'chest_full_open_anim', 3);
+  loadAnim('bigChest',       'chest_mimic_open_anim', 3);
   loadAnim('coin',           'coin_anim', 4);
   loadAnim('fountainMidR',   'wall_fountain_mid_red_anim', 3);
   loadAnim('fountainBasinR', 'wall_fountain_basin_red_anim', 3);
   loadAnim('fountainMidB',   'wall_fountain_mid_blue_anim', 3);
   loadAnim('fountainBasinB', 'wall_fountain_basin_blue_anim', 3);
+
+  // Minimap Sprite Icons (Kenney UI Pack - Adventure + 0x72)
+  sprites.mmArrow      = loadImg(`${KENNEY_RAW}/ui/UI%20Pack%20-%20Adventure/minimap_arrow_a.png`);
+  sprites.mmAltar      = loadImg(`${KENNEY_RAW}/ui/UI%20Pack%20-%20Adventure/minimap_icon_jewel_white.png`);
+  sprites.mmAltarDone  = loadImg(`${KENNEY_RAW}/ui/UI%20Pack%20-%20Adventure/minimap_icon_star_yellow.png`);
+  sprites.mmBoss       = loadImg(`${KENNEY_RAW}/ui/UI%20Pack%20-%20Adventure/minimap_icon_exclamation_red.png`);
+  sprites.mmEnemy      = loadImg(`${KENNEY_RAW}/ui/UI%20Pack%20-%20Adventure/minimap_icon_jewel_red.png`);
+  sprites.mmChest      = loadImg(`${D0X72_RAW}/chest_full_open_anim_f0.png`);
+  sprites.mmBigChest   = loadImg(`${KENNEY_RAW}/ui/UI%20Pack%20-%20Adventure/minimap_icon_star_yellow.png`);
 
   // Weapon-in-Hand Pixel Sprites
   const WEAPON_URLS = {
@@ -1044,7 +1152,7 @@
     if (k !== 'empty') weaponSprites[k] = loadImg(url);
   }
 
-  // Fitting Dark Gothic Dungeon Tiles & Varied Props (NO floor ladders or holes!)
+  // Dark Gothic Dungeon Tiles & Props
   const onEnvReady = () => {
     envLoadedCount++;
     if (envLoadedCount === 10 || envLoadedCount === 20 || envLoadedCount === 28) buildPixelMapCache();
@@ -1072,7 +1180,6 @@
   sprites.crate        = loadImg(`${D0X72_RAW}/crate.png`, onEnvReady);
   sprites.skull        = loadImg(`${D0X72_RAW}/skull.png`, onEnvReady);
   sprites.floorSpikes  = loadImg(`${D0X72_RAW}/floor_spikes_anim_f0.png`, onEnvReady);
-  // Varied thematic fallen relics & alchemy clutter on the cursed dungeon floor
   sprites.propSword    = loadImg(`${D0X72_RAW}/weapon_rusty_sword.png`, onEnvReady);
   sprites.propAxe      = loadImg(`${D0X72_RAW}/weapon_axe.png`, onEnvReady);
   sprites.propSpear    = loadImg(`${D0X72_RAW}/weapon_spear.png`, onEnvReady);
@@ -1080,7 +1187,7 @@
   sprites.propFlaskB   = loadImg(`${D0X72_RAW}/flask_blue.png`, onEnvReady);
   sprites.propFlaskG   = loadImg(`${D0X72_RAW}/flask_green.png`, onEnvReady);
 
-  // Kenney Runes for Real & Fake Memoirs
+  // Kenney Runes
   sprites.rune1    = loadImg(`${KENNEY_RAW}/2d/Rune%20Pack/Blue/Slab/runeBlue_slab_001.png`);
   sprites.rune2    = loadImg(`${KENNEY_RAW}/2d/Rune%20Pack/Blue/Slab/runeBlue_slab_005.png`);
   sprites.rune3    = loadImg(`${KENNEY_RAW}/2d/Rune%20Pack/Blue/Slab/runeBlue_slab_011.png`);
@@ -1089,7 +1196,7 @@
   sprites.fakeRune = loadImg(`${KENNEY_RAW}/2d/Rune%20Pack/Grey/Slab/runeGrey_slab_007.png`);
 
   // =========================================================================
-  // 4. WEAPONS, RARITIES, CURSES, BALANCED UPGRADES & BOSSES
+  // 4. WEAPONS, RARITIES, CURSES, UPGRADES & BOSSES
   // =========================================================================
   const RARITIES = [
     { id: 'common',    name: 'Обычное',      cls: 'rarity-common',    color: '#cbd5e1', mult: 1.0,  weight: 34, curseChance: 0.15 },
@@ -1100,11 +1207,11 @@
   ];
 
   const CURSES = [
-    { id: 'blood',   name: 'Прокл. Крови',     desc: '+35% урона, -1 ХП каждые 8 выстр.',     dmgMult: 1.35, selfHurtEvery: 8 },
-    { id: 'heavy',   name: 'Прокл. Тяжести',   desc: '+45% урона, -14% скорости бега',        dmgMult: 1.45, speedMult: 0.86 },
-    { id: 'chaos',   name: 'Прокл. Хаоса',     desc: '+38% скорострельности, +10° разброс',   rateMult: 1.38, extraSpread: 0.17 },
-    { id: 'fragile', name: 'Прокл. Хрупкости', desc: '+55% крит. урона, +20% получ. урона',   critDmgAdd: 0.55, takenMult: 1.20 },
-    { id: 'greed',   name: 'Прокл. Жадности',  desc: '+45% опыта с врагов, -10% урона',       xpMult: 1.45, dmgMult: 0.90 },
+    { id: 'blood',   name: 'Проклятье Крови',     short: 'Прокл. Крови',     desc: '+35% урона оружия, но отнимает 1 ХП каждые 8 выстрелов.', dmgMult: 1.35, selfHurtEvery: 8 },
+    { id: 'heavy',   name: 'Проклятье Тяжести',   short: 'Прокл. Тяжести',   desc: '+45% урона оружия, но снижает скорость бега на 14%.',      dmgMult: 1.45, speedMult: 0.86 },
+    { id: 'chaos',   name: 'Проклятье Хаоса',     short: 'Прокл. Хаоса',     desc: '+38% скорострельности, но увеличивает разброс пуль на 10°.', rateMult: 1.38, extraSpread: 0.17 },
+    { id: 'fragile', name: 'Проклятье Хрупкости', short: 'Прокл. Хрупкости', desc: '+55% к критическому урону, но вы получаете на 20% больше урона.', critDmgAdd: 0.55, takenMult: 1.20 },
+    { id: 'greed',   name: 'Проклятье Жадности',  short: 'Прокл. Жадности',  desc: '+45% получаемого опыта с врагов, но снижает урон пули на 10%.', xpMult: 1.45, dmgMult: 0.90 },
   ];
 
   const WEAPON_TEMPLATES = {
@@ -1113,54 +1220,58 @@
       damage: 18, fireRate: 2.8, speed: 300, spread: 0.04, pellets: 1, pierce: 0,
       range: 265, color: '#fde047', size: 2, sfx: 'shootPistol',
       handW: 11, handH: 8, muzzleDist: 12, vertical: false,
-      desc: 'Надёжный стартовый пистолет.'
+      desc: 'Надёжный стартовый пистолет с ровной точностью.'
     },
     smg: {
-      id: 'smg', name: 'ПП', kind: 'Огнестрел',
+      id: 'smg', name: 'Пистолет-пулемёт', kind: 'Огнестрел',
       damage: 13, fireRate: 6.2, speed: 320, spread: 0.11, pellets: 1, pierce: 0,
       range: 235, color: '#fb923c', size: 2, sfx: 'shootSMG',
       handW: 14, handH: 9, muzzleDist: 14, vertical: false,
-      desc: 'Пистолет-пулемёт: стреляет быстрее.'
+      desc: 'Высокая скорострельность, отлично сдерживает толпы монстров.'
     },
     shotgun: {
       id: 'shotgun', name: 'Дробовик', kind: 'Огнестрел',
       damage: 11, fireRate: 1.25, speed: 270, spread: 0.34, pellets: 6, pierce: 0,
       range: 170, color: '#f97316', size: 2, sfx: 'shootShotgun', closeBonus: true,
       handW: 16, handH: 8, muzzleDist: 16, vertical: false,
-      desc: 'Стреляет дробью: чем ближе враг, тем выше урон (до 2.2× в упор!).'
+      desc: 'Стреляет 6 дробинами: чем ближе к врагу, тем выше урон (до 2.2× в упор!).'
     },
     sniper: {
-      id: 'sniper', name: 'Снайперка', kind: 'Огнестрел',
+      id: 'sniper', name: 'Снайперская винтовка', kind: 'Огнестрел',
       damage: 80, fireRate: 0.85, speed: 490, spread: 0.006, pellets: 1, pierce: 2,
       range: 420, color: '#38bdf8', size: 3, sfx: 'shootSniper',
       handW: 20, handH: 8, muzzleDist: 18, vertical: false,
-      desc: '1 мощный пробивной выстрел с огромным уроном.'
+      desc: '1 мощный пробивной выстрел (пробивает 2 цели) с огромным уроном.'
     },
     staff: {
-      id: 'staff', name: 'Адск. Посох', kind: 'Магия',
+      id: 'staff', name: 'Посох Адского Пламени', kind: 'Магия',
       damage: 38, fireRate: 1.5, speed: 220, spread: 0.05, pellets: 1, pierce: 0,
       range: 255, color: '#ff4d6d', size: 4, explosive: 36, sfx: 'shootMagic',
       handW: 9, handH: 20, muzzleDist: 16, vertical: true,
-      desc: 'Взрывные сгустки адского пламени.'
+      desc: 'Выпускает взрывные сгустки адского пламени с уроном по области.'
     },
     grimoire: {
-      id: 'grimoire', name: 'Гримуар', kind: 'Магия',
+      id: 'grimoire', name: 'Гримуар Бездны', kind: 'Магия',
       damage: 21, fireRate: 3.0, speed: 225, spread: 0.14, pellets: 2, pierce: 0,
       range: 270, color: '#c084fc', size: 3, homing: true, sfx: 'shootMagic',
       handW: 9, handH: 20, muzzleDist: 16, vertical: true,
-      desc: 'Самонаводящиеся снаряды проклятой магии.'
+      desc: 'Выпускает 2 самонаводящихся снаряда проклятой магии.'
     },
   };
 
-  function rollWeapon(tierBias = 0) {
+  function rollWeapon(tierBias = 0, isBigChest = false) {
     const pool = ['smg', 'shotgun', 'sniper', 'staff', 'grimoire'];
     const tpl = WEAPON_TEMPLATES[pool[Math.floor(Math.random() * pool.length)]];
-    const totalW = RARITIES.reduce((s, r, i) => s + r.weight + i * tierBias * 2.5, 0);
+
+    // Big Chest (50 base) guarantees at least Epic+ and strongly boosts Legendary/Demonic!
+    const minIdx = isBigChest ? 2 : 0;
+    const eligible = RARITIES.slice(minIdx);
+    const totalW = eligible.reduce((s, r, idx) => s + r.weight + (idx + minIdx) * (tierBias * 2.5 + (isBigChest ? 8 : 0)), 0);
     let roll = Math.random() * totalW;
-    let rarity = RARITIES[0];
-    for (let i = 0; i < RARITIES.length; i++) {
-      roll -= (RARITIES[i].weight + i * tierBias * 2.5);
-      if (roll <= 0) { rarity = RARITIES[i]; break; }
+    let rarity = eligible[0];
+    for (let i = 0; i < eligible.length; i++) {
+      roll -= (eligible[i].weight + (i + minIdx) * (tierBias * 2.5 + (isBigChest ? 8 : 0)));
+      if (roll <= 0) { rarity = eligible[i]; break; }
     }
     const curse = Math.random() < rarity.curseChance
       ? CURSES[Math.floor(Math.random() * CURSES.length)]
@@ -1180,15 +1291,15 @@
   }
 
   const UPGRADES = [
-    { sprite: `${D0X72_RAW}/weapon_red_gem_sword.png`, title: 'Улучшение силы',     desc: '+7% к урону всего оружия',               apply: p => { p.dmgMult += 0.07; } },
-    { sprite: `${D0X72_RAW}/flask_big_yellow.png`,     title: 'Скорострельность',   desc: '+8% к скорости стрельбы',                apply: p => { p.rateMult += 0.08; } },
-    { sprite: `${D0X72_RAW}/flask_big_red.png`,        title: 'Кровавый сосуд',     desc: '+10 к макс. ХП и +15 лечения',           apply: p => { p.maxHp += 10; p.hp = Math.min(p.maxHp, p.hp + 15); } },
-    { sprite: `${D0X72_RAW}/flask_big_green.png`,      title: 'Шаг тени',           desc: '+6% к скорости бега и -10% откат рывка', apply: p => { p.speedMult += 0.06; p.dashCdBase *= 0.90; } },
-    { sprite: `${KENNEY_RAW}/ui/Mobile%20Controls/Sprites/Icons/icon_crosshair.png`, title: 'Глаз бездны', desc: '+5% к шансу крита (×1.75 урона)', apply: p => { p.critChance += 0.05; } },
-    { sprite: `${D0X72_RAW}/ui_heart_full.png`,        title: 'Вампиризм',          desc: '+1 ХП за каждые 6 убийств',              apply: p => { p.vampLevel += 1; } },
-    { sprite: `${D0X72_RAW}/coin_anim_f0.png`,         title: 'Магнит душ',         desc: '+25% к радиусу сбора и +10% к опыту',    apply: p => { p.magnetRadius = Math.round(p.magnetRadius * 1.25); p.xpMult += 0.10; } },
-    { sprite: `${KENNEY_RAW}/ui/Mobile%20Controls/Sprites/Icons/icon_shield.png`,    title: 'Обсидиановая кожа', desc: '-6% получаемого урона',      apply: p => { p.armor += 0.06; } },
-    { sprite: `${D0X72_RAW}/weapon_spear.png`,         title: 'Пробивная сила',     desc: '+1 пробитие врагов для всех пуль',       apply: p => { p.bonusPierce += 1; } },
+    { id: 'str',    sprite: `${D0X72_RAW}/weapon_red_gem_sword.png`, title: 'Улучшение силы',     desc: '+7% к урону всего оружия',               apply: p => { p.dmgMult += 0.07; } },
+    { id: 'rate',   sprite: `${D0X72_RAW}/flask_big_yellow.png`,     title: 'Скорострельность',   desc: '+8% к скорости стрельбы',                apply: p => { p.rateMult += 0.08; } },
+    { id: 'hp',     sprite: `${D0X72_RAW}/flask_big_red.png`,        title: 'Кровавый сосуд',     desc: '+10 к макс. ХП и +15 лечения',           apply: p => { p.maxHp += 10; p.hp = Math.min(p.maxHp, p.hp + 15); } },
+    { id: 'spd',    sprite: `${D0X72_RAW}/flask_big_green.png`,      title: 'Шаг тени',           desc: '+6% к скорости бега и -10% откат рывка', apply: p => { p.speedMult += 0.06; p.dashCdBase *= 0.90; } },
+    { id: 'crit',   sprite: `${KENNEY_RAW}/ui/Mobile%20Controls/Sprites/Icons/icon_crosshair.png`, title: 'Глаз бездны', desc: '+5% к шансу крита (×1.75 урона)', apply: p => { p.critChance += 0.05; } },
+    { id: 'vamp',   sprite: `${D0X72_RAW}/ui_heart_full.png`,        title: 'Вампиризм',          desc: '+1 ХП за каждые 6 убийств',              apply: p => { p.vampLevel += 1; } },
+    { id: 'magnet', sprite: `${D0X72_RAW}/coin_anim_f0.png`,         title: 'Магнит душ',         desc: '+25% к радиусу сбора и +10% к опыту',    apply: p => { p.magnetRadius = Math.round(p.magnetRadius * 1.25); p.xpMult += 0.10; } },
+    { id: 'armor',  sprite: `${KENNEY_RAW}/ui/Mobile%20Controls/Sprites/Icons/icon_shield.png`,    title: 'Обсидиановая кожа', desc: '-6% получаемого урона',      apply: p => { p.armor += 0.06; } },
+    { id: 'pierce', sprite: `${D0X72_RAW}/weapon_spear.png`,         title: 'Пробивная сила',     desc: '+1 пробитие врагов для всех пуль',       apply: p => { p.bonusPierce += 1; } },
   ];
 
   const BOSS_DEFS = [
@@ -1200,7 +1311,7 @@
   ];
 
   // =========================================================================
-  // 5. LOW-RES PIXEL BUFFER & VARIED DARK GOTHIC DUNGEON MAP
+  // 5. 2x LARGER LOW-RES PIXEL ARENA (3200x3200 NATIVE PIXELS!)
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -1208,10 +1319,10 @@
   const miniCtx = miniCanvas.getContext('2d');
 
   const TILE = 16;
-  const GRID = 104;
+  const GRID = 200; // 2x larger map: 200 * 16 = 3200 native pixels!
   const WORLD_SIZE = TILE * GRID;
-  const RITUAL_RADIUS = 66;     // Small tactical ritual circle around altar!
-  const RITUAL_DURATION = 30;   // Exact 30 seconds standing inside the circle!
+  const RITUAL_RADIUS = 66;
+  const RITUAL_DURATION = 30;
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 
   let pixelScale = 3;
@@ -1229,14 +1340,8 @@
   mapCache.height = WORLD_SIZE;
   const mapCtx = mapCache.getContext('2d');
 
-  let floorProps = [];
-  let ruinWalls = [];
-  let candles = [];
-  let braziers = [];
-  let obstacles = [];
-  let memoirs = [];
-  let fakeMemoirs = [];
-  let chests = [];
+  let floorProps = [], ruinWalls = [], candles = [], braziers = [];
+  let obstacles = [], memoirs = [], fakeMemoirs = [], chests = [];
 
   function drawPixelCircleOutline(targetCtx, cx, cy, r, color, step = 1) {
     targetCtx.fillStyle = color;
@@ -1266,7 +1371,6 @@
   function buildPixelMapCache() {
     mapCtx.imageSmoothingEnabled = false;
 
-    // 1. Dark Gothic Dungeon Stone Floor Tiles
     for (let gy = 0; gy < GRID; gy++) {
       for (let gx = 0; gx < GRID; gx++) {
         const px = gx * TILE, py = gy * TILE;
@@ -1288,12 +1392,12 @@
         mapCtx.fillRect(px, py + 15, 16, 1);
         mapCtx.fillRect(px + 15, py, 1, 16);
 
-        if (h < 0.045) {
+        if (h < 0.04) {
           mapCtx.fillStyle = '#2d1019';
           mapCtx.fillRect(px + 3, py + 5, 3, 1);
           mapCtx.fillRect(px + 6, py + 6, 2, 1);
           mapCtx.fillRect(px + 8, py + 7, 3, 1);
-        } else if (h > 0.48 && h < 0.515) {
+        } else if (h > 0.48 && h < 0.51) {
           mapCtx.fillStyle = '#221b24';
           mapCtx.fillRect(px + 4, py + 9, 2, 2);
           mapCtx.fillRect(px + 10, py + 4, 2, 1);
@@ -1301,7 +1405,7 @@
       }
     }
 
-    // 2. Ancient Ceremonial Stone Cross-Roads
+    // Ancient Ceremonial Stone Cross-Roads
     const mid = Math.floor(GRID / 2);
     for (let i = 2; i < GRID - 2; i++) {
       for (let w = -1; w <= 1; w++) {
@@ -1317,122 +1421,68 @@
       }
     }
 
-    // 3. Rich Variety of Gothic Background Props (NO ladders/holes!)
+    // Varied Gothic Floor Props
     for (const fp of floorProps) {
       const fx = Math.round(fp.x), fy = Math.round(fp.y);
       if (fp.kind === 'grate' && sprites.floorSpikes?.loaded) {
-        mapCtx.globalAlpha = 0.6;
-        mapCtx.drawImage(sprites.floorSpikes, fx - 8, fy - 8);
-        mapCtx.globalAlpha = 1;
+        mapCtx.globalAlpha = 0.6; mapCtx.drawImage(sprites.floorSpikes, fx - 8, fy - 8); mapCtx.globalAlpha = 1;
       } else if (fp.kind === 'sarcophagus') {
-        // Weathered gothic stone tomb slab / coffin relief
-        mapCtx.fillStyle = 'rgba(0,0,0,0.45)';
-        mapCtx.fillRect(fx - 10, fy - 6, 22, 14);
-        mapCtx.fillStyle = '#251e29';
-        mapCtx.fillRect(fx - 10, fy - 7, 20, 13);
-        mapCtx.fillStyle = '#362c3b';
-        mapCtx.fillRect(fx - 9, fy - 6, 18, 1);
-        mapCtx.fillRect(fx - 9, fy - 6, 1, 11);
-        // Subtle carved cross/sigil on slab
-        mapCtx.fillStyle = '#18121b';
-        mapCtx.fillRect(fx - 6, fy - 1, 12, 1);
-        mapCtx.fillRect(fx - 2, fy - 4, 1, 7);
-        // Crack detail
-        mapCtx.fillStyle = '#120d14';
-        mapCtx.fillRect(fx + 4, fy - 5, 1, 3);
-        mapCtx.fillRect(fx + 5, fy - 2, 2, 1);
+        mapCtx.fillStyle = 'rgba(0,0,0,0.45)'; mapCtx.fillRect(fx - 10, fy - 6, 22, 14);
+        mapCtx.fillStyle = '#251e29'; mapCtx.fillRect(fx - 10, fy - 7, 20, 13);
+        mapCtx.fillStyle = '#362c3b'; mapCtx.fillRect(fx - 9, fy - 6, 18, 1); mapCtx.fillRect(fx - 9, fy - 6, 1, 11);
+        mapCtx.fillStyle = '#18121b'; mapCtx.fillRect(fx - 6, fy - 1, 12, 1); mapCtx.fillRect(fx - 2, fy - 4, 1, 7);
+        mapCtx.fillStyle = '#120d14'; mapCtx.fillRect(fx + 4, fy - 5, 1, 3); mapCtx.fillRect(fx + 5, fy - 2, 2, 1);
       } else if (fp.kind === 'chains') {
-        // Dark wrought-iron floor shackles & chain links
         mapCtx.fillStyle = '#3a3542';
         for (let k = 0; k < 6; k++) {
-          const lx = fx - 9 + k * 3;
-          const ly = fy + (k % 2 === 0 ? 0 : 1);
+          const lx = fx - 9 + k * 3, ly = fy + (k % 2 === 0 ? 0 : 1);
           mapCtx.fillRect(lx, ly, 2, 1);
-          mapCtx.fillStyle = '#534c5e';
-          mapCtx.fillRect(lx, ly - 1, 1, 1);
+          mapCtx.fillStyle = '#534c5e'; mapCtx.fillRect(lx, ly - 1, 1, 1);
           mapCtx.fillStyle = '#3a3542';
         }
-        // Iron floor ring anchor
-        mapCtx.fillStyle = '#24202b';
-        mapCtx.fillRect(fx - 11, fy - 1, 3, 3);
-        mapCtx.fillStyle = '#5c5468';
-        mapCtx.fillRect(fx - 10, fy, 1, 1);
+        mapCtx.fillStyle = '#24202b'; mapCtx.fillRect(fx - 11, fy - 1, 3, 3);
+        mapCtx.fillStyle = '#5c5468'; mapCtx.fillRect(fx - 10, fy, 1, 1);
       } else if (fp.kind === 'fallen_weapon') {
-        // Rusty sword / axe / spear left behind by fallen warriors
         const wImg = fp.sub === 0 ? sprites.propSword : fp.sub === 1 ? sprites.propAxe : sprites.propSpear;
         if (wImg?.loaded) {
-          mapCtx.save();
-          mapCtx.translate(fx, fy);
-          mapCtx.rotate(fp.rot);
+          mapCtx.save(); mapCtx.translate(fx, fy); mapCtx.rotate(fp.rot);
           mapCtx.globalAlpha = 0.55;
           mapCtx.drawImage(wImg, -Math.round(wImg.naturalWidth / 2), -Math.round(wImg.naturalHeight / 2));
           mapCtx.restore();
         }
       } else if (fp.kind === 'flasks') {
-        // Discarded alchemy bottles near crypt dust
         const fImg = fp.sub === 0 ? sprites.propFlaskR : fp.sub === 1 ? sprites.propFlaskB : sprites.propFlaskG;
-        if (fImg?.loaded) {
-          mapCtx.globalAlpha = 0.62;
-          mapCtx.drawImage(fImg, fx - 5, fy - 6);
-          mapCtx.globalAlpha = 1;
-        }
+        if (fImg?.loaded) { mapCtx.globalAlpha = 0.62; mapCtx.drawImage(fImg, fx - 5, fy - 6); mapCtx.globalAlpha = 1; }
       } else if (fp.kind === 'stump' && sprites.colBase?.loaded) {
-        mapCtx.fillStyle = 'rgba(0,0,0,0.4)';
-        mapCtx.fillRect(fx - 7, fy + 2, 14, 4);
-        mapCtx.globalAlpha = 0.82;
-        mapCtx.drawImage(sprites.colBase, fx - 8, fy - 8);
-        mapCtx.globalAlpha = 1;
+        mapCtx.fillStyle = 'rgba(0,0,0,0.4)'; mapCtx.fillRect(fx - 7, fy + 2, 14, 4);
+        mapCtx.globalAlpha = 0.82; mapCtx.drawImage(sprites.colBase, fx - 8, fy - 8); mapCtx.globalAlpha = 1;
       } else if (fp.kind === 'rubble') {
-        // Scattered broken masonry chunks
         mapCtx.fillStyle = '#261e29';
-        mapCtx.fillRect(fx - 6, fy - 2, 4, 3);
-        mapCtx.fillRect(fx + 2, fy + 1, 5, 3);
-        mapCtx.fillRect(fx - 1, fy - 5, 3, 2);
-        mapCtx.fillStyle = '#3a2e3f';
-        mapCtx.fillRect(fx - 6, fy - 2, 3, 1);
-        mapCtx.fillRect(fx + 2, fy + 1, 4, 1);
+        mapCtx.fillRect(fx - 6, fy - 2, 4, 3); mapCtx.fillRect(fx + 2, fy + 1, 5, 3); mapCtx.fillRect(fx - 1, fy - 5, 3, 2);
+        mapCtx.fillStyle = '#3a2e3f'; mapCtx.fillRect(fx - 6, fy - 2, 3, 1); mapCtx.fillRect(fx + 2, fy + 1, 4, 1);
       } else if (fp.kind === 'bones') {
-        if (sprites.skull?.loaded) {
-          mapCtx.globalAlpha = 0.85;
-          mapCtx.drawImage(sprites.skull, fx - 5, fy - 4);
-          mapCtx.globalAlpha = 1;
-        }
+        if (sprites.skull?.loaded) { mapCtx.globalAlpha = 0.85; mapCtx.drawImage(sprites.skull, fx - 5, fy - 4); mapCtx.globalAlpha = 1; }
         mapCtx.fillStyle = '#756b73';
-        mapCtx.fillRect(fx + 3, fy + 1, 5, 1);
-        mapCtx.fillRect(fx - 7, fy + 3, 4, 1);
-        mapCtx.fillRect(fx + 1, fy - 4, 3, 1);
-        mapCtx.fillStyle = '#331018';
-        mapCtx.fillRect(fx - 3, fy + 2, 6, 2);
+        mapCtx.fillRect(fx + 3, fy + 1, 5, 1); mapCtx.fillRect(fx - 7, fy + 3, 4, 1); mapCtx.fillRect(fx + 1, fy - 4, 3, 1);
+        mapCtx.fillStyle = '#331018'; mapCtx.fillRect(fx - 3, fy + 2, 6, 2);
       } else if (fp.kind === 'circle') {
-        // Faded ancient dark stone ritual etching
         drawPixelCircleOutline(mapCtx, fx, fy, 18, 'rgba(92, 24, 38, 0.38)', 1);
         drawPixelCircleOutline(mapCtx, fx, fy, 12, 'rgba(70, 20, 32, 0.30)', 2);
         drawPixelLine(mapCtx, fx - 12, fy, fx + 12, fy, 'rgba(70, 20, 32, 0.25)');
         drawPixelLine(mapCtx, fx, fy - 12, fx, fy + 12, 'rgba(70, 20, 32, 0.25)');
       } else if (fp.kind === 'carpet') {
-        // Tattered gothic rug with frayed edges
-        mapCtx.fillStyle = 'rgba(68, 16, 26, 0.44)';
-        mapCtx.fillRect(fx - 15, fy - 10, 30, 20);
-        mapCtx.fillStyle = 'rgba(118, 32, 46, 0.38)';
-        mapCtx.fillRect(fx - 13, fy - 8, 26, 1);
-        mapCtx.fillRect(fx - 13, fy + 7, 26, 1);
-        mapCtx.fillStyle = '#120d13';
-        mapCtx.fillRect(fx - 15, fy - 4, 3, 2);
-        mapCtx.fillRect(fx + 12, fy + 3, 3, 3);
+        mapCtx.fillStyle = 'rgba(68, 16, 26, 0.44)'; mapCtx.fillRect(fx - 15, fy - 10, 30, 20);
+        mapCtx.fillStyle = 'rgba(118, 32, 46, 0.38)'; mapCtx.fillRect(fx - 13, fy - 8, 26, 1); mapCtx.fillRect(fx - 13, fy + 7, 26, 1);
+        mapCtx.fillStyle = '#120d13'; mapCtx.fillRect(fx - 15, fy - 4, 3, 2); mapCtx.fillRect(fx + 12, fy + 3, 3, 3);
       } else if (fp.kind === 'flagstones') {
-        // Raised mossy/cracked gothic flagstones patch
         mapCtx.fillStyle = '#1d1621';
-        mapCtx.fillRect(fx - 12, fy - 8, 11, 7);
-        mapCtx.fillRect(fx + 1, fy - 6, 10, 6);
-        mapCtx.fillRect(fx - 9, fy + 1, 12, 7);
+        mapCtx.fillRect(fx - 12, fy - 8, 11, 7); mapCtx.fillRect(fx + 1, fy - 6, 10, 6); mapCtx.fillRect(fx - 9, fy + 1, 12, 7);
         mapCtx.fillStyle = '#2b2231';
-        mapCtx.fillRect(fx - 12, fy - 8, 10, 1);
-        mapCtx.fillRect(fx + 1, fy - 6, 9, 1);
-        mapCtx.fillRect(fx - 9, fy + 1, 11, 1);
+        mapCtx.fillRect(fx - 12, fy - 8, 10, 1); mapCtx.fillRect(fx + 1, fy - 6, 9, 1); mapCtx.fillRect(fx - 9, fy + 1, 11, 1);
       }
     }
 
-    // 4. Center Crisp Pixel Pentagram Sanctuary
+    // Center Pentagram Sanctuary
     const cx = WORLD_SIZE / 2, cy = WORLD_SIZE / 2;
     drawPixelCircleOutline(mapCtx, cx, cy, 52, '#5c1220', 1);
     drawPixelCircleOutline(mapCtx, cx, cy, 45, '#9b182a', 1);
@@ -1443,14 +1493,13 @@
     }
     for (let i = 0; i < 5; i++) drawPixelLine(mapCtx, pts[i].x, pts[i].y, pts[(i + 1) % 5].x, pts[(i + 1) % 5].y, '#881424');
 
-    // 5. Fortress Perimeter Walls
+    // Fortress Perimeter Walls
     for (let i = 0; i < GRID; i++) {
       const drawWall = (gx, gy, isTop = false) => {
         const px = gx * TILE, py = gy * TILE;
         let wallImg = sprites.wallMid;
         if (isTop && i % 9 === 3 && sprites.wallHole1?.loaded) wallImg = sprites.wallHole1;
         else if (isTop && i % 11 === 7 && sprites.wallHole2?.loaded) wallImg = sprites.wallHole2;
-
         if (wallImg?.loaded) {
           mapCtx.drawImage(wallImg, px, py, TILE, TILE);
           if (isTop && i % 7 === 0 && sprites.wallBannerR?.loaded) mapCtx.drawImage(sprites.wallBannerR, px, py, TILE, TILE);
@@ -1458,8 +1507,7 @@
           mapCtx.fillStyle = 'rgba(14, 5, 12, 0.32)';
           mapCtx.fillRect(px, py, TILE, TILE);
         } else {
-          mapCtx.fillStyle = '#241720';
-          mapCtx.fillRect(px, py, TILE, TILE);
+          mapCtx.fillStyle = '#241720'; mapCtx.fillRect(px, py, TILE, TILE);
         }
       };
       drawWall(i, 0, true); drawWall(i, GRID - 1, false);
@@ -1475,7 +1523,7 @@
   }
 
   // =========================================================================
-  // 6. CUSTOM CONTROLS STORAGE & LIVE DRAG-AND-DROP EDITOR
+  // 6. CUSTOM CONTROLS STORAGE & LIVE EDITOR
   // =========================================================================
   const STORAGE_KEY = 'curse_custom_controls_v1';
   const DEFAULT_CONTROLS = {
@@ -1483,9 +1531,7 @@
     fire:     { xp: 89, yp: 81 },
     dash:     { xp: 77, yp: 86 },
     interact: { xp: 77, yp: 68 },
-    stickScale: 100,
-    btnScale: 100,
-    opacity: 85,
+    stickScale: 100, btnScale: 100, opacity: 85,
     keys: { dash: 'Space', interact: 'KeyE', swap: 'KeyQ', fire: 'KeyF' }
   };
 
@@ -1565,6 +1611,7 @@
     document.getElementById('mobileControls').style.display = 'none';
     if (editorReturnTarget === 'pause') {
       document.getElementById('pauseOverlay').classList.add('open');
+      selectPauseTab('settings');
     } else {
       showMenuTab('menuSettings');
       document.getElementById('mainMenuOverlay').classList.add('open');
@@ -1595,7 +1642,7 @@
   resize();
 
   // =========================================================================
-  // 7. GAME STATE & COIN / CHEST ECONOMY
+  // 7. GAME STATE, BIG CHESTS & ECONOMY
   // =========================================================================
   let state = 'menu';
   let lastTime = 0;
@@ -1623,8 +1670,9 @@
   let pendingLoot = null;
   let toastTimer = 0;
 
-  function getChestCost() {
-    return 25 * Math.pow(2, activatedMemoirs);
+  // Regular chest: 25 * 2^activatedMemoirs | Big chest: 50 * 2^activatedMemoirs
+  function getChestCost(isBig = false) {
+    return (isBig ? 50 : 25) * Math.pow(2, activatedMemoirs);
   }
 
   function showToast(msg, duration = 2.6) {
@@ -1648,9 +1696,9 @@
   function dist(ax, ay, bx, by) { return Math.hypot(ax - bx, ay - by); }
   function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
-  function randomArenaPoint(minDistFromCenter = 130, existing = [], minGap = 130) {
-    const margin = 80;
-    for (let tries = 0; tries < 120; tries++) {
+  function randomArenaPoint(minDistFromCenter = 160, existing = [], minGap = 150) {
+    const margin = 90;
+    for (let tries = 0; tries < 140; tries++) {
       const x = margin + Math.random() * (WORLD_SIZE - margin * 2);
       const y = margin + Math.random() * (WORLD_SIZE - margin * 2);
       if (dist(x, y, WORLD_SIZE / 2, WORLD_SIZE / 2) < minDistFromCenter) continue;
@@ -1664,27 +1712,16 @@
   }
 
   function generateEnvironmentProps(occupied) {
-    floorProps = [];
-    ruinWalls = [];
-    candles = [];
-    braziers = [];
+    floorProps = []; ruinWalls = []; candles = []; braziers = [];
 
-    // 145 rich varied dark gothic dungeon floor decorations (NO ladders / NO holes!)
+    // Scaled up cleanly for the 2x larger 3200x3200 arena
     const fpKinds = [
-      'sarcophagus', 'sarcophagus',
-      'chains', 'chains',
-      'fallen_weapon', 'fallen_weapon',
-      'flasks',
-      'grate',
-      'stump',
-      'rubble', 'rubble',
-      'bones', 'bones',
-      'circle',
-      'carpet',
-      'flagstones', 'flagstones'
+      'sarcophagus', 'sarcophagus', 'chains', 'chains', 'fallen_weapon', 'fallen_weapon',
+      'flasks', 'grate', 'stump', 'rubble', 'rubble', 'bones', 'bones',
+      'circle', 'carpet', 'flagstones', 'flagstones'
     ];
-    for (let i = 0; i < 145; i++) {
-      const pt = randomArenaPoint(70, [], 0);
+    for (let i = 0; i < 420; i++) {
+      const pt = randomArenaPoint(75, [], 0);
       floorProps.push({
         x: Math.round(pt.x / 16) * 16 + 8,
         y: Math.round(pt.y / 16) * 16 + 8,
@@ -1694,9 +1731,8 @@
       });
     }
 
-    // 16 Ruined Gothic Shrine Walls (with red/blue/gold banners or animated blood/mana fountains)
-    for (let i = 0; i < 16; i++) {
-      const pt = randomArenaPoint(130, occupied, 120);
+    for (let i = 0; i < 38; i++) {
+      const pt = randomArenaPoint(150, occupied, 150);
       const rx = Math.round(pt.x / 16) * 16;
       const ry = Math.round(pt.y / 16) * 16;
       occupied.push({ x: rx, y: ry });
@@ -1711,15 +1747,13 @@
       obstacles.push({ x: rx + 16, y: ry, r: 8, kind: 'wall_seg' });
     }
 
-    // 36 Small flickering ritual candle clusters on the floor
-    for (let i = 0; i < 36; i++) {
-      const pt = randomArenaPoint(65, [], 0);
+    for (let i = 0; i < 95; i++) {
+      const pt = randomArenaPoint(70, [], 0);
       candles.push({ x: Math.round(pt.x), y: Math.round(pt.y), phase: Math.random() * 6.28 });
     }
 
-    // 26 Dark-iron braziers
-    for (let i = 0; i < 26; i++) {
-      const pt = randomArenaPoint(75, [], 0);
+    for (let i = 0; i < 70; i++) {
+      const pt = randomArenaPoint(80, [], 0);
       braziers.push({ x: Math.round(pt.x), y: Math.round(pt.y), phase: Math.random() * 6.28 });
     }
   }
@@ -1728,13 +1762,12 @@
     player = {
       x: WORLD_SIZE / 2, y: WORLD_SIZE / 2,
       radius: 6.5, hp: 100, maxHp: 100,
-      coins: 0,
-      xp: 0, xpNext: 35, level: 1,
-      speed: 78,
-      speedMult: 1, dmgMult: 1, rateMult: 1,
+      coins: 0, xp: 0, xpNext: 35, level: 1,
+      speed: 78, speedMult: 1, dmgMult: 1, rateMult: 1,
       critChance: 0.08, critMult: 1.75, armor: 0,
       vampLevel: 0, vampCounter: 0,
       magnetRadius: 52, xpMult: 1, bonusPierce: 0,
+      upgradesTaken: {}, // Tracks upgrade counts for Pause -> Inventory
       slots: [makeStartingPistol(), null],
       activeSlot: 0,
       fireCd: 0, invuln: 0, recoil: 0,
@@ -1756,23 +1789,32 @@
 
     const occupied = [{ x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 }];
 
+    // 5 Real Altars spread across the 2x larger map
     for (let tier = 1; tier <= 5; tier++) {
-      const pt = randomArenaPoint(175, occupied, 240);
+      const pt = randomArenaPoint(320, occupied, 440);
       occupied.push(pt);
       memoirs.push({ tier, x: pt.x, y: pt.y, radius: 14, state: 'idle', chargeTime: 0, sprite: 'rune' + tier });
     }
-    for (let i = 0; i < 4; i++) {
-      const pt = randomArenaPoint(150, occupied, 175);
+    // 7 Fake Altars
+    for (let i = 0; i < 7; i++) {
+      const pt = randomArenaPoint(240, occupied, 280);
       occupied.push(pt);
       fakeMemoirs.push({ x: pt.x, y: pt.y, radius: 14, triggered: false });
     }
-    for (let i = 0; i < 12; i++) {
-      const pt = randomArenaPoint(105, occupied, 120);
+    // 22 Regular Chests (25 base) + 10 Big Chests (50 base, Epic+ guaranteed!)
+    for (let i = 0; i < 22; i++) {
+      const pt = randomArenaPoint(140, occupied, 160);
       occupied.push(pt);
-      chests.push({ x: pt.x, y: pt.y, radius: 10, opened: false, openAnim: 0 });
+      chests.push({ x: pt.x, y: pt.y, radius: 10, opened: false, openAnim: 0, big: false });
     }
-    for (let i = 0; i < 24; i++) {
-      const pt = randomArenaPoint(100, occupied, 88);
+    for (let i = 0; i < 10; i++) {
+      const pt = randomArenaPoint(220, occupied, 240);
+      occupied.push(pt);
+      chests.push({ x: pt.x, y: pt.y, radius: 13, opened: false, openAnim: 0, big: true });
+    }
+    // Columns & Crates
+    for (let i = 0; i < 65; i++) {
+      const pt = randomArenaPoint(120, occupied, 110);
       occupied.push(pt);
       obstacles.push({ x: Math.round(pt.x / 16) * 16 + 8, y: Math.round(pt.y / 16) * 16 + 8, r: 9, kind: i % 3 === 0 ? 'crate' : 'column' });
     }
@@ -1784,7 +1826,7 @@
     document.getElementById('hud').style.display = 'block';
     document.getElementById('bossBarWrap').style.display = 'none';
     updateHUD();
-    showToast('Найдите светящийся Алтарь I! Простойте в круге 30с и убейте босса.', 3.8);
+    showToast('Найдите Алтарь I! Сундуки: 25 мон., Большие: 50 мон. (Эпик+).', 3.8);
   }
 
   generateEnvironmentProps([{ x: WORLD_SIZE / 2, y: WORLD_SIZE / 2 }]);
@@ -1998,7 +2040,6 @@
       }
     }
 
-    // 1 Kill = 1 Gold Coin
     coinDrops.push({
       x: e.x + (Math.random() - 0.5) * 8,
       y: e.y + (Math.random() - 0.5) * 8,
@@ -2017,9 +2058,8 @@
     if (e.isBoss && activeBoss === e) {
       activeBoss = null;
       cam.shake = 6;
-      if (activeMemoir && activeMemoir.chargeTime >= RITUAL_DURATION) {
-        completeActiveMemoir();
-      } else if (activeMemoir) {
+      if (activeMemoir && activeMemoir.chargeTime >= RITUAL_DURATION) completeActiveMemoir();
+      else if (activeMemoir) {
         const left = Math.ceil(RITUAL_DURATION - activeMemoir.chargeTime);
         showToast(`Босс повержен! Достойте в круге ещё ${left}с!`, 3.2);
       }
@@ -2051,7 +2091,6 @@
   function tryInteract() {
     if (state !== 'playing') return;
 
-    // 1. Real Altars (Memoirs)
     for (const m of memoirs) {
       if (m.state === 'idle' && dist(player.x, player.y, m.x, m.y) < 38) {
         if (activeMemoir) { showToast('Сначала завершите текущий алтарь!', 2.2); return; }
@@ -2068,7 +2107,6 @@
       }
     }
 
-    // 2. Fake Altars: -25% Max HP permanently + ambush
     for (const f of fakeMemoirs) {
       if (!f.triggered && dist(player.x, player.y, f.x, f.y) < 38) {
         f.triggered = true;
@@ -2087,10 +2125,9 @@
       }
     }
 
-    // 3. Chests: 25 coins base, x2 per activated altar
     for (const c of chests) {
-      if (!c.opened && dist(player.x, player.y, c.x, c.y) < 34) {
-        const cost = getChestCost();
+      if (!c.opened && dist(player.x, player.y, c.x, c.y) < (c.big ? 38 : 34)) {
+        const cost = getChestCost(c.big);
         if (player.coins < cost) {
           sfx.locked();
           showToast(`Нужно ${cost} монет! (У вас ${player.coins})`, 2.2);
@@ -2099,27 +2136,28 @@
         player.coins -= cost;
         c.opened = true;
         c.openAnim = 0.01;
-        spawnParticles(c.x, c.y, '#facc15', 16, 75, 0.42);
-        addFloatText(c.x, c.y - 12, `-${cost} мон.`, '#facc15');
-        pendingLoot = rollWeapon(completedMemoirs);
+        spawnParticles(c.x, c.y, c.big ? '#ff4d6d' : '#facc15', c.big ? 24 : 16, 85, 0.45);
+        addFloatText(c.x, c.y - 14, `-${cost} мон.`, '#facc15');
+        pendingLoot = rollWeapon(completedMemoirs, c.big);
         sfx.chest();
         updateHUD();
-        openLootModal(pendingLoot);
+        openLootModal(pendingLoot, c.big);
         return;
       }
     }
   }
 
-  function openLootModal(w) {
+  function openLootModal(w, isBig = false) {
     state = 'loot';
     mouse.down = false; fireStick.active = false;
     updateMobileVisibility();
+    document.getElementById('lootTitle').textContent = isBig ? 'БОЛЬШОЙ СУНДУК ОТКРЫТ' : 'СУНДУК ОТКРЫТ';
     const details = document.getElementById('lootDetails');
     details.style.borderColor = w.rarity.color;
     details.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
         <div class="up-sprite-badge" style="width:36px;height:36px;">
-          <img class="ub-bg px" src="${KENNEY_RAW}/ui/Mobile%20Controls/Sprites/Style%20A/button_square.png" alt="" />
+          <img class="ub-bg px" src="${KENNEY_RAW}/ui/Mobile%20Controls/Sprites/Style%20B/button_square.png" alt="" />
           <img class="ub-fg px" src="${WEAPON_URLS[w.id]}" alt="" />
         </div>
         <div style="flex:1;min-width:0;">
@@ -2180,6 +2218,7 @@
       card.onclick = () => {
         sfx.uiClick();
         u.apply(player);
+        player.upgradesTaken[u.id] = (player.upgradesTaken[u.id] || 0) + 1;
         document.getElementById('levelOverlay').classList.remove('open');
         state = 'playing';
         updateMobileVisibility();
@@ -2217,7 +2256,7 @@
   }
 
   // =========================================================================
-  // 10. UPDATE LOOP (STRICT 30s INSIDE SMALL RITUAL CIRCLE + KILL BOSS)
+  // 10. UPDATE LOOP
   // =========================================================================
   function resolveObstacleCollision(ent, r) {
     ent.x = clamp(ent.x, r + TILE, WORLD_SIZE - r - TILE);
@@ -2240,8 +2279,8 @@
     }
     if (state === 'menu') {
       const t = performance.now() * 0.00018;
-      cam.x = WORLD_SIZE / 2 + Math.cos(t) * 180;
-      cam.y = WORLD_SIZE / 2 + Math.sin(t * 0.8) * 140;
+      cam.x = WORLD_SIZE / 2 + Math.cos(t) * 260;
+      cam.y = WORLD_SIZE / 2 + Math.sin(t * 0.8) * 210;
       return;
     }
     if (state !== 'playing' || editingControls) return;
@@ -2302,7 +2341,7 @@
       if (c.opened && c.openAnim < 1) c.openAnim = Math.min(1, c.openAnim + dt * 5);
     }
 
-    // STRICT Altar Ritual: ONLY counts up while standing INSIDE the small circle (30s total) + Boss MUST be dead!
+    // Strict Altar Ritual: 30s inside small circle + Boss killed
     if (activeMemoir) {
       const inside = dist(player.x, player.y, activeMemoir.x, activeMemoir.y) <= RITUAL_RADIUS;
       if (inside && activeMemoir.chargeTime < RITUAL_DURATION) {
@@ -2576,10 +2615,10 @@
       }
     }
     if (!text) {
-      const cost = getChestCost();
       for (const c of chests) {
-        if (!c.opened && dist(player.x, player.y, c.x, c.y) < 34) {
-          text = `[${prettyKey(customCtrl.keys.interact)}] Сундук (${cost} мон.)`;
+        if (!c.opened && dist(player.x, player.y, c.x, c.y) < (c.big ? 38 : 34)) {
+          const cost = getChestCost(c.big);
+          text = `[${prettyKey(customCtrl.keys.interact)}] ${c.big ? 'Большой сундук' : 'Сундук'} (${cost} мон.)`;
           break;
         }
       }
@@ -2623,22 +2662,13 @@
       document.getElementById('bossBarWrap').style.display = 'flex';
       if (activeBoss) {
         document.getElementById('bossHpFill').style.width = `${clamp(activeBoss.hp / activeBoss.maxHp, 0, 1) * 100}%`;
-        if (doneTime) {
-          progEl.style.color = '#facc15';
-          progEl.textContent = `Круг 30/30с ✓ • Добейте босса!`;
-        } else if (inside) {
-          progEl.style.color = '#7dd3fc';
-          progEl.textContent = `В круге: ${secs}/30с • Убейте босса`;
-        } else {
-          progEl.style.color = '#ff6b81';
-          progEl.textContent = `ВСТАНЬТЕ В КРУГ! (${secs}/30с)`;
-        }
+        if (doneTime) { progEl.style.color = '#facc15'; progEl.textContent = `Круг 30/30с ✓ • Добейте босса!`; }
+        else if (inside) { progEl.style.color = '#7dd3fc'; progEl.textContent = `В круге: ${secs}/30с • Убейте босса`; }
+        else { progEl.style.color = '#ff6b81'; progEl.textContent = `ВСТАНЬТЕ В КРУГ! (${secs}/30с)`; }
       } else {
         document.getElementById('bossHpFill').style.width = '0%';
         progEl.style.color = inside ? '#4ade80' : '#ff6b81';
-        progEl.textContent = inside
-          ? `Босс убит ✓ • В круге: ${secs}/30с`
-          : `Босс убит ✓ • ВЕРНИТЕСЬ В КРУГ (${secs}/30с)`;
+        progEl.textContent = inside ? `Босс убит ✓ • В круге: ${secs}/30с` : `Босс убит ✓ • ВЕРНИТЕСЬ В КРУГ (${secs}/30с)`;
       }
     }
 
@@ -2654,13 +2684,13 @@
         nameEl.textContent = w.name;
         nameEl.style.color = w.rarity.color;
         metaEl.textContent = `${w.damage}${w.pellets > 1 ? '×' + w.pellets : ''} • ${w.fireRate}/с`;
-        curseEl.textContent = w.curse ? `☠ ${w.curse.name}` : '';
+        curseEl.textContent = w.curse ? `☠ ${w.curse.short}` : '';
         const wanted = WEAPON_URLS[w.id] || WEAPON_URLS.pistol;
         if (iconEl.src !== wanted) iconEl.src = wanted;
       } else {
         nameEl.textContent = 'Пусто';
         nameEl.style.color = '#8a8a9e';
-        metaEl.textContent = `${getChestCost()} мон.`;
+        metaEl.textContent = `${getChestCost(false)} мон.`;
         curseEl.textContent = '';
         if (iconEl.src !== WEAPON_URLS.empty) iconEl.src = WEAPON_URLS.empty;
       }
@@ -2668,7 +2698,7 @@
   }
 
   // =========================================================================
-  // 11. PIXEL-ART RENDERING & STRICT PLAYER-VISION MINIMAP
+  // 11. PIXEL-ART RENDERING & SPRITE-BASED VISION MINIMAP
   // =========================================================================
   function drawNativeSprite(img, x, y, scale = 1, flipX = false, flash = false, fallbackColor = '#fff', anchorBottom = true) {
     ctx.save();
@@ -2737,11 +2767,16 @@
     ctx.save();
     ctx.translate(ox, oy);
 
-    // 1. Crisp 1:1 Gothic Dungeon Map
-    ctx.drawImage(mapCache, 0, 0);
+    // 1. Crisp 1:1 Gothic Dungeon Map (clip-drawn to current viewport for peak 60fps on 3200x3200!)
+    const sx0 = clamp(Math.floor(cam.x - canvas.width / 2) - 4, 0, WORLD_SIZE);
+    const sy0 = clamp(Math.floor(cam.y - canvas.height / 2) - 4, 0, WORLD_SIZE);
+    const sw  = clamp(canvas.width + 8, 1, WORLD_SIZE - sx0);
+    const sh  = clamp(canvas.height + 8, 1, WORLD_SIZE - sy0);
+    ctx.drawImage(mapCache, sx0, sy0, sw, sh, sx0, sy0, sw, sh);
 
-    // 2. Small Ritual Candles & Dark-Iron Braziers
+    // 2. Candles & Braziers (culled to view)
     for (const cn of candles) {
+      if (Math.abs(cn.x - cam.x) > canvas.width * 0.6 || Math.abs(cn.y - cam.y) > canvas.height * 0.6) continue;
       const f = Math.floor(now * 8 + cn.phase) % 2;
       ctx.fillStyle = 'rgba(240, 175, 70, 0.08)';
       ctx.fillRect(cn.x - 6, cn.y - 6, 12, 12);
@@ -2753,6 +2788,7 @@
       ctx.fillRect(cn.x + 1, cn.y - 1, 1, 1);
     }
     for (const br of braziers) {
+      if (Math.abs(br.x - cam.x) > canvas.width * 0.6 || Math.abs(br.y - cam.y) > canvas.height * 0.6) continue;
       const f = Math.floor(now * 7 + br.phase) % 2;
       ctx.fillStyle = 'rgba(215, 95, 35, 0.08)';
       ctx.fillRect(br.x - 11 - f, br.y - 11 - f, 22 + f * 2, 22 + f * 2);
@@ -2766,7 +2802,7 @@
 
     if (!player) { ctx.restore(); return; }
 
-    // 3. Fake Altars (NO glow!)
+    // 3. Fake Altars (NO glow)
     for (const f of fakeMemoirs) {
       if (f.triggered) continue;
       ctx.fillStyle = 'rgba(0,0,0,0.5)';
@@ -2775,31 +2811,25 @@
       else { ctx.fillStyle = '#52525b'; ctx.fillRect(Math.round(f.x - 7), Math.round(f.y - 9), 14, 16); }
     }
 
-    // 4. Real Altars + Small 30-Second Ritual Circle!
+    // 4. Real Altars + 30s Small Ritual Circle
     for (const m of memoirs) {
       const isNext = m.tier === nextRequiredTier && m.state === 'idle';
       const isCharging = m.state === 'charging';
       const isDone = m.state === 'done';
       const pulse = Math.floor(now * 4 + m.tier) % 2;
-      const col = isDone ? '#facc15' : isCharging ? '#38bdf8' : '#38bdf8';
+      const col = isDone ? '#facc15' : '#38bdf8';
 
       if (isCharging) {
         const inside = dist(player.x, player.y, m.x, m.y) <= RITUAL_RADIUS;
         const doneTime = m.chargeTime >= RITUAL_DURATION;
         const ringColor = doneTime ? '#facc15' : inside ? (pulse ? '#7dd3fc' : '#38bdf8') : (pulse ? '#ff4d6d' : '#9b111e');
-        // Translucent ritual zone fill
-        ctx.fillStyle = doneTime
-          ? 'rgba(250, 204, 21, 0.08)'
-          : inside ? 'rgba(56, 189, 248, 0.11)' : 'rgba(230, 57, 70, 0.09)';
-        ctx.beginPath();
-        ctx.arc(Math.round(m.x), Math.round(m.y), RITUAL_RADIUS, 0, Math.PI * 2);
-        ctx.fill();
-        // Crisp double-ring pixel boundary
+        ctx.fillStyle = doneTime ? 'rgba(250, 204, 21, 0.08)' : inside ? 'rgba(56, 189, 248, 0.11)' : 'rgba(230, 57, 70, 0.09)';
+        ctx.beginPath(); ctx.arc(Math.round(m.x), Math.round(m.y), RITUAL_RADIUS, 0, Math.PI * 2); ctx.fill();
         drawPixelCircleOutline(ctx, m.x, m.y, RITUAL_RADIUS, ringColor, 1);
         drawPixelCircleOutline(ctx, m.x, m.y, RITUAL_RADIUS - 3, ringColor, 3);
       }
 
-      ctx.fillStyle = isDone ? 'rgba(250,204,21,0.16)' : isCharging ? 'rgba(56,189,248,0.2)' : 'rgba(56,189,248,0.18)';
+      ctx.fillStyle = isDone ? 'rgba(250,204,21,0.16)' : 'rgba(56,189,248,0.18)';
       const r1 = (isNext || isCharging ? 19 : 14) + pulse * 2;
       ctx.fillRect(Math.round(m.x - r1), Math.round(m.y - r1), r1 * 2, r1 * 2);
       drawPixelCircleOutline(ctx, m.x, m.y, r1, col, 2);
@@ -2832,34 +2862,40 @@
       }
     }
 
-    // 5. Animated Chests with Coin Price
-    const chestCost = getChestCost();
-    const canAfford = player.coins >= chestCost;
+    // 5. Regular Chests (25 base) & Big Chests (50 base, larger + ornate crimson/gold glow!)
     for (const c of chests) {
+      if (Math.abs(c.x - cam.x) > canvas.width * 0.65 || Math.abs(c.y - cam.y) > canvas.height * 0.65) continue;
+      const cost = getChestCost(c.big);
+      const canAfford = player.coins >= cost;
       if (!c.opened) {
-        ctx.fillStyle = canAfford ? 'rgba(250,204,21,0.16)' : 'rgba(140,140,160,0.08)';
-        ctx.fillRect(Math.round(c.x - 11), Math.round(c.y - 10), 22, 18);
+        if (c.big) {
+          ctx.fillStyle = canAfford ? 'rgba(230, 57, 70, 0.22)' : 'rgba(139, 92, 246, 0.12)';
+          ctx.fillRect(Math.round(c.x - 14), Math.round(c.y - 13), 28, 22);
+          drawPixelCircleOutline(ctx, c.x, c.y - 2, 14, canAfford ? '#facc15' : '#8b5cf6', 2);
+        } else {
+          ctx.fillStyle = canAfford ? 'rgba(250,204,21,0.16)' : 'rgba(140,140,160,0.08)';
+          ctx.fillRect(Math.round(c.x - 11), Math.round(c.y - 10), 22, 18);
+        }
       }
+      const frames = c.big ? anims.bigChest : anims.chest;
       const fIdx = c.opened ? Math.min(2, Math.floor(c.openAnim * 2.99)) : 0;
-      drawNativeSprite(anims.chest[fIdx], c.x, c.y + 4, 1, false, false, '#facc15', true);
+      drawNativeSprite(frames[fIdx], c.x, c.y + 4, c.big ? 1.32 : 1, false, false, '#facc15', true);
 
       if (!c.opened) {
         ctx.font = 'bold 6px monospace';
         ctx.textAlign = 'center';
-        const priceTxt = `${chestCost}`;
+        const priceTxt = c.big ? `★${cost}` : `${cost}`;
         ctx.fillStyle = '#000';
-        ctx.fillText(priceTxt, Math.round(c.x) + 1, Math.round(c.y - 12) + 1);
+        ctx.fillText(priceTxt, Math.round(c.x) + 1, Math.round(c.y - (c.big ? 17 : 12)) + 1);
         ctx.fillStyle = canAfford ? '#facc15' : '#ff6b81';
-        ctx.fillText(priceTxt, Math.round(c.x), Math.round(c.y - 12));
+        ctx.fillText(priceTxt, Math.round(c.x), Math.round(c.y - (c.big ? 17 : 12)));
       }
     }
 
-    // 6. Purple Soul XP Orbs & Gold Coins
+    // 6. XP Orbs & Coins
     for (const orb of xpOrbs) {
-      ctx.fillStyle = '#7c3aed';
-      ctx.fillRect(Math.round(orb.x - 2), Math.round(orb.y - 2), 4, 4);
-      ctx.fillStyle = '#ddd6fe';
-      ctx.fillRect(Math.round(orb.x - 1), Math.round(orb.y - 1), 2, 2);
+      ctx.fillStyle = '#7c3aed'; ctx.fillRect(Math.round(orb.x - 2), Math.round(orb.y - 2), 4, 4);
+      ctx.fillStyle = '#ddd6fe'; ctx.fillRect(Math.round(orb.x - 1), Math.round(orb.y - 1), 2, 2);
     }
     for (const cn of coinDrops) {
       const img = anims.coin[Math.floor(cn.phase) % 4];
@@ -2867,10 +2903,15 @@
       else { ctx.fillStyle = '#facc15'; ctx.fillRect(Math.round(cn.x - 2), Math.round(cn.y - 2), 4, 4); }
     }
 
-    // 7. Depth-Sorted Ruined Walls, Columns, Crates, Enemies, Bosses & Player
+    // 7. Depth-Sorted Ruins, Obstacles, Enemies & Player (culled to screen for 60fps!)
     const drawables = [];
-    for (const rw of ruinWalls) drawables.push({ y: rw.y + 4, kind: 'ruin', rw });
-    for (const o of obstacles) { if (o.kind !== 'wall_seg') drawables.push({ y: o.y, kind: 'obs', o }); }
+    const cullX = canvas.width * 0.65, cullY = canvas.height * 0.65;
+    for (const rw of ruinWalls) {
+      if (Math.abs(rw.x - cam.x) <= cullX && Math.abs(rw.y - cam.y) <= cullY) drawables.push({ y: rw.y + 4, kind: 'ruin', rw });
+    }
+    for (const o of obstacles) {
+      if (o.kind !== 'wall_seg' && Math.abs(o.x - cam.x) <= cullX && Math.abs(o.y - cam.y) <= cullY) drawables.push({ y: o.y, kind: 'obs', o });
+    }
     for (const e of enemies) drawables.push({ y: e.y, kind: 'enemy', e });
     drawables.push({ y: player.y, kind: 'player' });
     drawables.sort((a, b) => a.y - b.y);
@@ -2881,8 +2922,7 @@
       if (item.kind === 'ruin') {
         const rw = item.rw;
         const x = Math.round(rw.x), y = Math.round(rw.y);
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(x - 24, y + 2, 48, 5);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x - 24, y + 2, 48, 5);
         if (sprites.wallTopMid?.loaded) {
           ctx.drawImage(sprites.wallTopMid, x - 24, y - 24);
           ctx.drawImage(sprites.wallTopMid, x - 8,  y - 24);
@@ -2891,7 +2931,6 @@
         if (sprites.wallLeft?.loaded)  ctx.drawImage(sprites.wallLeft,  x - 24, y - 10);
         if (sprites.wallMid?.loaded)   ctx.drawImage(sprites.wallMid,   x - 8,  y - 10);
         if (sprites.wallRight?.loaded) ctx.drawImage(sprites.wallRight, x + 8,  y - 10);
-
         if (rw.hasFountain) {
           if (sprites.fountainTop?.loaded) ctx.drawImage(sprites.fountainTop, x - 8, y - 24);
           const fMid = (rw.fountainBlue ? anims.fountainMidB : anims.fountainMidR)[fountainFrame];
@@ -2904,8 +2943,7 @@
         }
       } else if (item.kind === 'obs') {
         const o = item.o;
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(Math.round(o.x - 8), Math.round(o.y - 1), 16, 5);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(Math.round(o.x - 8), Math.round(o.y - 1), 16, 5);
         if (o.kind === 'crate') drawNativeSprite(sprites.crate, o.x, o.y + 4, 1, false, false, '#5b3a29', true);
         else {
           if (sprites.colBase?.loaded) ctx.drawImage(sprites.colBase, Math.round(o.x - 8), Math.round(o.y - 10));
@@ -2916,11 +2954,7 @@
         const e = item.e;
         ctx.fillStyle = 'rgba(0,0,0,0.48)';
         ctx.fillRect(Math.round(e.x - e.r * 0.75), Math.round(e.y - 1), Math.round(e.r * 1.5), 3);
-
-        if (e.isBoss) {
-          const pulse = Math.floor(now * 5) % 2;
-          drawPixelCircleOutline(ctx, e.x, e.y - 2, e.r + 3 + pulse, '#e63946', 2);
-        }
+        if (e.isBoss) drawPixelCircleOutline(ctx, e.x, e.y - 2, e.r + 3 + (Math.floor(now * 5) % 2), '#e63946', 2);
 
         const animKey = e.isBoss ? e.anim : (e.anim + (e.moving ? '_run' : '_idle'));
         const frames = anims[animKey];
@@ -2938,22 +2972,17 @@
         }
 
         if (!e.isBoss && e.hp < e.maxHp) {
-          ctx.fillStyle = '#07070a';
-          ctx.fillRect(Math.round(e.x - 7), Math.round(e.y - e.r * 2 - 6), 14, 2);
-          ctx.fillStyle = '#e63946';
-          ctx.fillRect(Math.round(e.x - 7), Math.round(e.y - e.r * 2 - 6), Math.round(14 * clamp(e.hp / e.maxHp, 0, 1)), 2);
+          ctx.fillStyle = '#07070a'; ctx.fillRect(Math.round(e.x - 7), Math.round(e.y - e.r * 2 - 6), 14, 2);
+          ctx.fillStyle = '#e63946'; ctx.fillRect(Math.round(e.x - 7), Math.round(e.y - e.r * 2 - 6), Math.round(14 * clamp(e.hp / e.maxHp, 0, 1)), 2);
         }
       } else {
-        ctx.fillStyle = 'rgba(0,0,0,0.52)';
-        ctx.fillRect(Math.round(player.x - 6), Math.round(player.y - 1), 12, 3);
-
+        ctx.fillStyle = 'rgba(0,0,0,0.52)'; ctx.fillRect(Math.round(player.x - 6), Math.round(player.y - 1), 12, 3);
         if (fireStick.active && fireStick.hasDir) {
           ctx.fillStyle = 'rgba(255, 107, 129, 0.55)';
           for (let d = 14; d <= 62; d += 6) {
             ctx.fillRect(Math.round(player.x + Math.cos(player.aimAngle) * d), Math.round(player.y - 6 + Math.sin(player.aimAngle) * d), 1, 1);
           }
         }
-
         const blink = player.invuln > 0 && Math.floor(now * 20) % 2 === 0;
         if (!blink) {
           let pImg;
@@ -2968,26 +2997,20 @@
       }
     }
 
-    // 8. Bullets, Particles, Damage Numbers
+    // 8. Bullets, Particles, Float Text
     for (const b of bullets) {
       const sz = Math.max(2, Math.round(b.size));
-      ctx.fillStyle = '#000';
-      ctx.fillRect(Math.round(b.x - sz / 2) - 1, Math.round(b.y - sz / 2) - 1, sz + 2, sz + 2);
-      ctx.fillStyle = b.color;
-      ctx.fillRect(Math.round(b.x - sz / 2), Math.round(b.y - sz / 2), sz, sz);
+      ctx.fillStyle = '#000'; ctx.fillRect(Math.round(b.x - sz / 2) - 1, Math.round(b.y - sz / 2) - 1, sz + 2, sz + 2);
+      ctx.fillStyle = b.color; ctx.fillRect(Math.round(b.x - sz / 2), Math.round(b.y - sz / 2), sz, sz);
     }
     for (const eb of enemyBullets) {
       const sz = Math.max(3, Math.round(eb.r * 2));
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(Math.round(eb.x - sz / 2) - 1, Math.round(eb.y - sz / 2) - 1, sz + 2, sz + 2);
-      ctx.fillStyle = eb.color;
-      ctx.fillRect(Math.round(eb.x - sz / 2), Math.round(eb.y - sz / 2), sz, sz);
+      ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(eb.x - sz / 2) - 1, Math.round(eb.y - sz / 2) - 1, sz + 2, sz + 2);
+      ctx.fillStyle = eb.color; ctx.fillRect(Math.round(eb.x - sz / 2), Math.round(eb.y - sz / 2), sz, sz);
     }
-
     for (const p of particles) {
       ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+      ctx.fillStyle = p.color; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
     ctx.globalAlpha = 1;
 
@@ -2995,10 +3018,8 @@
     ctx.font = 'bold 7px monospace';
     for (const ft of floatTexts) {
       ctx.globalAlpha = clamp(ft.life / ft.maxLife, 0, 1);
-      ctx.fillStyle = '#000';
-      ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
-      ctx.fillStyle = ft.color;
-      ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
+      ctx.fillStyle = '#000'; ctx.fillText(ft.text, Math.round(ft.x) + 1, Math.round(ft.y) + 1);
+      ctx.fillStyle = ft.color; ctx.fillText(ft.text, Math.round(ft.x), Math.round(ft.y));
     }
     ctx.globalAlpha = 1;
     ctx.restore();
@@ -3006,86 +3027,111 @@
     renderMinimap();
   }
 
-  // Minimap strictly displays ONLY what the character currently sees on screen!
+  // =========================================================================
+  // 12. SPRITE-RENDERED PLAYER-VISION MINIMAP (MATCHING GOTHIC STYLE!)
+  // =========================================================================
   function isVisibleToPlayer(wx, wy) {
-    const halfW = canvas.width * 0.5;
-    const halfH = canvas.height * 0.5;
-    return Math.abs(wx - cam.x) <= halfW && Math.abs(wy - cam.y) <= halfH;
+    return Math.abs(wx - cam.x) <= canvas.width * 0.5 && Math.abs(wy - cam.y) <= canvas.height * 0.5;
+  }
+
+  function drawMiniSprite(img, mx, my, size, fallback) {
+    if (img && img.loaded) {
+      miniCtx.imageSmoothingEnabled = false;
+      miniCtx.drawImage(img, Math.round(mx - size / 2), Math.round(my - size / 2), size, size);
+    } else {
+      miniCtx.fillStyle = fallback;
+      miniCtx.fillRect(Math.round(mx - 2), Math.round(my - 2), 4, 4);
+    }
   }
 
   function renderMinimap() {
-    const M = 96;
-    // Zoomed local vision radar centered on the player so visible things are crystal clear,
-    // and anything outside the character's current screen view is completely hidden!
+    const M = 112;
     const halfW = canvas.width * 0.5;
     const halfH = canvas.height * 0.5;
     const viewSpan = Math.max(canvas.width, canvas.height);
-    const scale = (M - 8) / Math.max(120, viewSpan);
+    const scale = (M - 10) / Math.max(120, viewSpan);
 
-    miniCtx.fillStyle = '#050508';
+    miniCtx.imageSmoothingEnabled = false;
+    miniCtx.fillStyle = '#07060a';
     miniCtx.fillRect(0, 0, M, M);
 
-    const toMX = wx => Math.round(M / 2 + (wx - cam.x) * scale);
-    const toMY = wy => Math.round(M / 2 + (wy - cam.y) * scale);
-
-    // Draw exact visible camera rectangle floor area
+    // Subtle gothic stone grid inside visible area
     const vx0 = Math.round(M / 2 - halfW * scale);
     const vy0 = Math.round(M / 2 - halfH * scale);
     const vw  = Math.round(canvas.width * scale);
     const vh  = Math.round(canvas.height * scale);
 
-    miniCtx.fillStyle = '#120e16';
+    miniCtx.fillStyle = '#120e17';
     miniCtx.fillRect(vx0, vy0, vw, vh);
 
-    // Arena walls if currently visible to player
+    // Subtle tactical grid lines
+    miniCtx.strokeStyle = 'rgba(100, 60, 82, 0.16)';
+    miniCtx.lineWidth = 1;
+    miniCtx.beginPath();
+    miniCtx.moveTo(M / 2, vy0); miniCtx.lineTo(M / 2, vy0 + vh);
+    miniCtx.moveTo(vx0, M / 2); miniCtx.lineTo(vx0 + vw, M / 2);
+    miniCtx.stroke();
+
+    const toMX = wx => Math.round(M / 2 + (wx - cam.x) * scale);
+    const toMY = wy => Math.round(M / 2 + (wy - cam.y) * scale);
+
+    // Visible Arena Walls
     const ax0 = toMX(TILE), ay0 = toMY(TILE);
     const ax1 = toMX(WORLD_SIZE - TILE), ay1 = toMY(WORLD_SIZE - TILE);
-    miniCtx.strokeStyle = '#5c1826';
-    miniCtx.lineWidth = 1;
+    miniCtx.strokeStyle = '#7a1c2e';
+    miniCtx.lineWidth = 2;
     miniCtx.strokeRect(ax0, ay0, ax1 - ax0, ay1 - ay0);
 
-    // Visible Obstacles / Ruins
-    miniCtx.fillStyle = '#2d2436';
+    // Visible Obstacles
+    miniCtx.fillStyle = '#2d2438';
     for (const o of obstacles) {
       if (!isVisibleToPlayer(o.x, o.y)) continue;
-      miniCtx.fillRect(toMX(o.x) - 1, toMY(o.y) - 1, 3, 3);
+      miniCtx.fillRect(toMX(o.x) - 2, toMY(o.y) - 2, 4, 4);
     }
 
-    // Visible Chests ONLY
+    // Visible Chests (Actual chest / star sprites!)
     for (const c of chests) {
       if (c.opened || !isVisibleToPlayer(c.x, c.y)) continue;
-      miniCtx.fillStyle = '#facc15';
-      miniCtx.fillRect(toMX(c.x) - 1, toMY(c.y) - 1, 3, 3);
+      if (c.big) drawMiniSprite(sprites.mmBigChest, toMX(c.x), toMY(c.y), 10, '#facc15');
+      else drawMiniSprite(sprites.mmChest, toMX(c.x), toMY(c.y), 8, '#facc15');
     }
 
-    // Visible Fake Altars ONLY
+    // Visible Fake Altars (Grey rune slab sprite)
     for (const f of fakeMemoirs) {
       if (f.triggered || !isVisibleToPlayer(f.x, f.y)) continue;
-      miniCtx.fillStyle = '#71717a';
-      miniCtx.fillRect(toMX(f.x) - 1, toMY(f.y) - 1, 3, 3);
+      drawMiniSprite(sprites.fakeRune, toMX(f.x), toMY(f.y), 9, '#71717a');
     }
 
-    // Visible Real Altars ONLY
+    // Visible Real Altars (Glowing blue rune / golden star sprite)
     for (const m of memoirs) {
       if (!isVisibleToPlayer(m.x, m.y)) continue;
-      miniCtx.fillStyle = m.state === 'done' ? '#facc15' : m.state === 'charging' ? '#ff4d6d' : '#38bdf8';
-      miniCtx.fillRect(toMX(m.x) - 2, toMY(m.y) - 2, 4, 4);
+      const sp = m.state === 'done' ? sprites.mmAltarDone : sprites[m.sprite];
+      drawMiniSprite(sp, toMX(m.x), toMY(m.y), 11, '#38bdf8');
     }
 
-    // Visible Enemies & Bosses ONLY
+    // Visible Enemies & Bosses (Kenney jewel/exclamation sprites!)
     for (const e of enemies) {
       if (!isVisibleToPlayer(e.x, e.y)) continue;
-      miniCtx.fillStyle = e.isBoss ? '#ff2a55' : '#ef4444';
-      const sz = e.isBoss ? 5 : 2;
-      miniCtx.fillRect(toMX(e.x) - Math.floor(sz / 2), toMY(e.y) - Math.floor(sz / 2), sz, sz);
+      if (e.isBoss) drawMiniSprite(sprites.mmBoss, toMX(e.x), toMY(e.y), 12, '#ff2a55');
+      else drawMiniSprite(sprites.mmEnemy, toMX(e.x), toMY(e.y), 7, '#ef4444');
     }
 
-    // Player Marker
-    miniCtx.fillStyle = '#ffffff';
-    miniCtx.fillRect(toMX(player.x) - 1, toMY(player.y) - 1, 3, 3);
+    // Player Directional Arrow Sprite (rotates with aimAngle!)
+    const px = toMX(player.x), py = toMY(player.y);
+    if (sprites.mmArrow?.loaded) {
+      miniCtx.save();
+      miniCtx.translate(px, py);
+      miniCtx.rotate(player.aimAngle + Math.PI / 2);
+      miniCtx.drawImage(sprites.mmArrow, -6, -6, 12, 12);
+      miniCtx.restore();
+    } else {
+      miniCtx.fillStyle = '#fff';
+      miniCtx.fillRect(px - 2, py - 2, 4, 4);
+    }
 
-    // Subtle viewport frame on minimap
-    miniCtx.strokeStyle = 'rgba(138, 138, 158, 0.35)';
+    // Subtle viewport border
+    miniCtx.strokeStyle = 'rgba(160, 160, 185, 0.25)';
+    miniCtx.lineWidth = 1;
     miniCtx.strokeRect(vx0 + 0.5, vy0 + 0.5, vw - 1, vh - 1);
   }
 
@@ -3099,7 +3145,155 @@
   requestAnimationFrame(loop);
 
   // =========================================================================
-  // 12. MOBILE TOUCH CONTROLS
+  // 13. JOURNAL (MAIN MENU) & PAUSE INVENTORY BUILDERS
+  // =========================================================================
+  function renderJournalTab(tab) {
+    ['jTabWeapons', 'jTabCurses', 'jTabUpgrades'].forEach(id => document.getElementById(id).classList.remove('active'));
+    const box = document.getElementById('journalContent');
+    box.innerHTML = '';
+
+    if (tab === 'weapons') {
+      document.getElementById('jTabWeapons').classList.add('active');
+      Object.values(WEAPON_TEMPLATES).forEach(w => {
+        const el = document.createElement('div');
+        el.className = 'j-card';
+        el.innerHTML = `
+          <div class="j-card-ico"><img class="px" src="${WEAPON_URLS[w.id]}" alt="" /></div>
+          <div class="j-card-body">
+            <div class="j-card-title">${w.name}</div>
+            <div class="j-card-meta">${w.kind} • Урон ${w.damage}${w.pellets > 1 ? '×' + w.pellets : ''} • ${w.fireRate}/с</div>
+            <div class="j-card-desc">${w.desc}</div>
+          </div>
+        `;
+        box.appendChild(el);
+      });
+    } else if (tab === 'curses') {
+      document.getElementById('jTabCurses').classList.add('active');
+      CURSES.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'j-card';
+        el.style.borderColor = '#5e1a26';
+        el.innerHTML = `
+          <div class="j-card-ico" style="border-color:#7a1c2e;"><img class="px" src="${D0X72_RAW}/skull.png" alt="" /></div>
+          <div class="j-card-body">
+            <div class="j-card-title" style="color:#ff6b81;">☠ ${c.name}</div>
+            <div class="j-card-desc" style="color:#d6c8ce;">${c.desc}</div>
+          </div>
+        `;
+        box.appendChild(el);
+      });
+    } else if (tab === 'upgrades') {
+      document.getElementById('jTabUpgrades').classList.add('active');
+      UPGRADES.forEach(u => {
+        const el = document.createElement('div');
+        el.className = 'j-card';
+        el.innerHTML = `
+          <div class="j-card-ico"><img class="px" src="${u.sprite}" alt="" /></div>
+          <div class="j-card-body">
+            <div class="j-card-title">${u.title}</div>
+            <div class="j-card-desc">${u.desc}</div>
+          </div>
+        `;
+        box.appendChild(el);
+      });
+    }
+  }
+
+  function renderPauseInventory() {
+    if (!player) return;
+    const wBox = document.getElementById('invWeapons');
+    wBox.innerHTML = '';
+
+    for (let i = 0; i < 2; i++) {
+      const w = player.slots[i];
+      const card = document.createElement('div');
+      card.className = 'inv-w-card' + (player.activeSlot === i ? ' active-slot' : '');
+      if (w) {
+        const effDmg = Math.round(w.damage * player.dmgMult);
+        const effRate = (w.fireRate * player.rateMult).toFixed(2);
+        card.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px;">
+            <div class="j-card-ico" style="width:32px;height:32px;"><img class="px" src="${WEAPON_URLS[w.id]}" alt="" /></div>
+            <div style="flex:1;min-width:0;">
+              <div class="${w.rarity.cls}" style="font-size:11.5px;font-weight:900;">[${i + 1}] ${w.name}</div>
+              <div style="font-size:9px;color:var(--muted);">${w.rarity.name} • ${w.kind}</div>
+            </div>
+          </div>
+          <div style="font-size:10px;color:#fff;margin-bottom:4px;">
+            Урон: <b style="color:#facc15">${effDmg}${w.pellets > 1 ? '×' + w.pellets : ''}</b> • Темп: <b>${effRate}/с</b>${w.pierce + player.bonusPierce > 0 ? ` • Проб: <b>${w.pierce + player.bonusPierce}</b>` : ''}
+          </div>
+          ${w.curse
+            ? `<div style="padding:5px 7px;background:rgba(230,57,70,0.14);border:1px solid #7a1422;color:#ff6b81;font-size:9.5px;line-height:1.35;">
+                <b>☠ ${w.curse.name}:</b> ${w.curse.desc}
+              </div>`
+            : `<div style="font-size:9.5px;color:#4ade80;">✓ Без проклятий</div>`}
+        `;
+      } else {
+        card.innerHTML = `
+          <div style="font-size:11px;font-weight:900;color:var(--muted);">[${i + 1}] Пустой слот</div>
+          <div style="font-size:9.5px;color:var(--muted);margin-top:4px;">Откройте сундук (${getChestCost(false)} мон.) или большой сундук (${getChestCost(true)} мон.)</div>
+        `;
+      }
+      wBox.appendChild(card);
+    }
+
+    const dmgPct   = Math.round((player.dmgMult - 1) * 100);
+    const ratePct  = Math.round((player.rateMult - 1) * 100);
+    const spdPct   = Math.round((player.speedMult - 1) * 100);
+    const critPct  = Math.round(player.critChance * 100);
+    const armPct   = Math.round(Math.min(0.6, player.armor) * 100);
+    const xpPct    = Math.round((player.xpMult - 1) * 100);
+
+    document.getElementById('invStats').innerHTML = `
+      <div class="inv-stat-pill"><span>Бонус урона</span><b class="${dmgPct > 0 ? 'pos' : ''}">+${dmgPct}%</b></div>
+      <div class="inv-stat-pill"><span>Скорострельность</span><b class="${ratePct > 0 ? 'pos' : ''}">+${ratePct}%</b></div>
+      <div class="inv-stat-pill"><span>Скорость бега</span><b class="${spdPct > 0 ? 'pos' : ''}">+${spdPct}%</b></div>
+      <div class="inv-stat-pill"><span>Шанс крита</span><b class="pos">${critPct}%</b></div>
+      <div class="inv-stat-pill"><span>Защита (броня)</span><b class="${armPct > 0 ? 'pos' : ''}">-${armPct}%</b></div>
+      <div class="inv-stat-pill"><span>Макс. ХП</span><b>${player.maxHp}</b></div>
+      <div class="inv-stat-pill"><span>Вампиризм</span><b class="${player.vampLevel > 0 ? 'pos' : ''}">+${player.vampLevel}/6 уб.</b></div>
+      <div class="inv-stat-pill"><span>Пробитие пуль</span><b class="${player.bonusPierce > 0 ? 'pos' : ''}">+${player.bonusPierce}</b></div>
+      <div class="inv-stat-pill"><span>Бонус опыта</span><b class="${xpPct > 0 ? 'pos' : ''}">+${xpPct}%</b></div>
+      <div class="inv-stat-pill"><span>Монеты</span><b style="color:var(--gold)">${player.coins}</b></div>
+    `;
+
+    const upBox = document.getElementById('invUpgrades');
+    upBox.innerHTML = '';
+    const entries = Object.entries(player.upgradesTaken || {});
+    if (entries.length === 0) {
+      upBox.innerHTML = `<span style="font-size:10px;color:var(--muted);">Пока нет выбранных улучшений — повышайте уровень в бою.</span>`;
+    } else {
+      entries.forEach(([id, count]) => {
+        const u = UPGRADES.find(x => x.id === id);
+        if (!u) return;
+        const chip = document.createElement('div');
+        chip.className = 'inv-up-chip';
+        chip.innerHTML = `<img class="px" src="${u.sprite}" alt="" /><span>${u.title}</span><b style="color:var(--gold)">×${count}</b>`;
+        upBox.appendChild(chip);
+      });
+    }
+  }
+
+  // Mount shared settings block cleanly into whichever screen is active
+  const sharedSettingsEl = document.getElementById('sharedSettingsBlock');
+  function mountSettings(targetId) {
+    const target = document.getElementById(targetId);
+    sharedSettingsEl.style.display = 'block';
+    target.appendChild(sharedSettingsEl);
+  }
+
+  function selectPauseTab(tab) {
+    ['pTabResume', 'pTabInventory', 'pTabSettings'].forEach(id => document.getElementById(id).classList.remove('active'));
+    document.getElementById('pausePanelResume').style.display    = (tab === 'resume')    ? 'block' : 'none';
+    document.getElementById('pausePanelInventory').style.display = (tab === 'inventory') ? 'block' : 'none';
+    document.getElementById('pausePanelSettings').style.display  = (tab === 'settings')  ? 'block' : 'none';
+    if (tab === 'resume')    document.getElementById('pTabResume').classList.add('active');
+    if (tab === 'inventory') { document.getElementById('pTabInventory').classList.add('active'); renderPauseInventory(); }
+    if (tab === 'settings')  { document.getElementById('pTabSettings').classList.add('active'); mountSettings('settingsMountPause'); }
+  }
+
+  // =========================================================================
+  // 14. MOBILE TOUCH CONTROLS
   // =========================================================================
   const joyZone = document.getElementById('joyZone');
   const joyNub = document.getElementById('joyNub');
@@ -3114,16 +3308,13 @@
       const cl = Math.min(d, JOY_MAX);
       joy.dx = (vx / d) * (cl / JOY_MAX);
       joy.dy = (vy / d) * (cl / JOY_MAX);
-    } else {
-      joy.dx = 0; joy.dy = 0;
-    }
+    } else { joy.dx = 0; joy.dy = 0; }
     joyNub.style.transform = `translate(${joy.dx * JOY_MAX}px, ${joy.dy * JOY_MAX}px)`;
   }
 
   joyZone.addEventListener('pointerdown', e => {
     if (editingControls) return;
-    e.stopPropagation(); sfx.init();
-    lastInputMode = 'touch';
+    e.stopPropagation(); sfx.init(); lastInputMode = 'touch';
     joyZone.setPointerCapture(e.pointerId);
     joy.active = true; joy.id = e.pointerId;
     handleJoyMove(e.clientX, e.clientY);
@@ -3146,8 +3337,7 @@
 
   firePad.addEventListener('pointerdown', e => {
     if (editingControls) return;
-    e.stopPropagation(); sfx.init();
-    lastInputMode = 'touch';
+    e.stopPropagation(); sfx.init(); lastInputMode = 'touch';
     firePad.setPointerCapture(e.pointerId);
     fireStick.active = true; fireStick.id = e.pointerId;
     fireStick.startX = e.clientX; fireStick.startY = e.clientY;
@@ -3161,12 +3351,10 @@
     const d = Math.hypot(vx, vy);
     if (d > 16) {
       const cl = Math.min(d, FIRE_MAX);
-      fireStick.hasDir = true;
-      fireStick.angle = Math.atan2(vy, vx);
+      fireStick.hasDir = true; fireStick.angle = Math.atan2(vy, vx);
       firePadNub.style.transform = `translate(${(vx / d) * cl}px, ${(vy / d) * cl}px)`;
     } else {
-      fireStick.hasDir = false;
-      firePadNub.style.transform = 'translate(0px, 0px)';
+      fireStick.hasDir = false; firePadNub.style.transform = 'translate(0px, 0px)';
     }
   });
   const endFire = e => {
@@ -3195,7 +3383,7 @@
   });
 
   // =========================================================================
-  // 13. DESKTOP KEYBOARD, CUSTOM KEYBINDS & MENU HANDLERS
+  // 15. DESKTOP KEYBOARD & MENU EVENT BINDINGS
   // =========================================================================
   window.addEventListener('keydown', e => {
     if (rebindingAction) {
@@ -3215,18 +3403,17 @@
       if (e.code === customCtrl.keys.swap && player.slots[1]) { player.activeSlot = 1 - player.activeSlot; updateHUD(); }
       if (e.code === customCtrl.keys.dash || e.code === 'ShiftLeft') { e.preventDefault(); triggerDash(); }
       if (e.code === 'KeyM') toggleMute();
-      if (e.code === 'Escape' || e.code === 'KeyP') openPause();
-    } else if (state === 'paused' && !editingControls && (e.code === 'Escape' || e.code === 'KeyP')) {
-      closePause();
+      if (e.code === 'Escape' || e.code === 'KeyP') openPause('resume');
+      if (e.code === 'Tab' || e.code === 'KeyI') { e.preventDefault(); openPause('inventory'); }
+    } else if (state === 'paused' && !editingControls && (e.code === 'Escape' || e.code === 'KeyP' || e.code === 'Tab')) {
+      e.preventDefault(); closePause();
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
 
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType === 'mouse') {
-      lastInputMode = 'mouse';
-      mouse.x = e.clientX; mouse.y = e.clientY;
-      mouse.lastMoveTime = performance.now();
+      lastInputMode = 'mouse'; mouse.x = e.clientX; mouse.y = e.clientY; mouse.lastMoveTime = performance.now();
     }
   });
   canvas.addEventListener('pointerdown', e => {
@@ -3247,14 +3434,16 @@
     setBtn.classList.toggle('on', !sfx.muted);
   }
 
-  function openPause() {
+  function openPause(tab = 'resume') {
     if (state !== 'playing') return;
     state = 'paused'; mouse.down = false; fireStick.active = false;
     updateMobileVisibility();
+    selectPauseTab(tab);
     document.getElementById('pauseOverlay').classList.add('open');
   }
   function closePause() {
     if (state !== 'paused') return;
+    rebindingAction = null; updateKeybindLabels();
     state = 'playing';
     document.getElementById('pauseOverlay').classList.remove('open');
     updateMobileVisibility();
@@ -3270,9 +3459,10 @@
     document.getElementById('mainMenuOverlay').classList.add('open');
   }
   function showMenuTab(id) {
-    ['menuHome', 'menuCodex', 'menuSettings'].forEach(k => {
+    ['menuHome', 'menuJournal', 'menuSettings'].forEach(k => {
       document.getElementById(k).style.display = (k === id) ? 'block' : 'none';
     });
+    if (id === 'menuSettings') mountSettings('settingsMountMain');
   }
   function startNewRun() {
     sfx.init(); sfx.uiClick();
@@ -3284,7 +3474,6 @@
     updateMobileVisibility();
   }
 
-  let settingsOpenedFromPause = false;
   document.getElementById('btnStart').onclick = startNewRun;
   document.getElementById('btnRestart').onclick = startNewRun;
   document.getElementById('btnPauseRestart').onclick = startNewRun;
@@ -3292,23 +3481,24 @@
   document.getElementById('btnToMainMenu').onclick = () => { sfx.uiClick(); returnToMainMenu(); };
   document.getElementById('btnEndMainMenu').onclick = () => { sfx.uiClick(); returnToMainMenu(); };
 
-  document.getElementById('btnOpenCodex').onclick = () => { sfx.uiClick(); showMenuTab('menuCodex'); };
-  document.getElementById('btnCodexBack').onclick = () => { sfx.uiClick(); showMenuTab('menuHome'); };
-  document.getElementById('btnOpenSettings').onclick = () => { sfx.uiClick(); settingsOpenedFromPause = false; showMenuTab('menuSettings'); };
-  document.getElementById('btnPauseSettings').onclick = () => {
-    sfx.uiClick(); settingsOpenedFromPause = true;
-    document.getElementById('pauseOverlay').classList.remove('open');
-    showMenuTab('menuSettings');
-    document.getElementById('mainMenuOverlay').classList.add('open');
-  };
+  // Main Menu Journal & Settings
+  document.getElementById('btnOpenJournal').onclick = () => { sfx.uiClick(); showMenuTab('menuJournal'); renderJournalTab('weapons'); };
+  document.getElementById('btnJournalBack').onclick = () => { sfx.uiClick(); showMenuTab('menuHome'); };
+  document.getElementById('jTabWeapons').onclick  = () => { sfx.uiClick(); renderJournalTab('weapons'); };
+  document.getElementById('jTabCurses').onclick   = () => { sfx.uiClick(); renderJournalTab('curses'); };
+  document.getElementById('jTabUpgrades').onclick = () => { sfx.uiClick(); renderJournalTab('upgrades'); };
+
+  document.getElementById('btnOpenSettings').onclick = () => { sfx.uiClick(); showMenuTab('menuSettings'); };
   document.getElementById('btnSettingsBack').onclick = () => {
-    sfx.uiClick(); rebindingAction = null; updateKeybindLabels();
-    if (settingsOpenedFromPause) {
-      document.getElementById('mainMenuOverlay').classList.remove('open');
-      document.getElementById('pauseOverlay').classList.add('open');
-    } else showMenuTab('menuHome');
+    sfx.uiClick(); rebindingAction = null; updateKeybindLabels(); showMenuTab('menuHome');
   };
 
+  // Pause 3 Tabs
+  document.getElementById('pTabResume').onclick    = () => { sfx.uiClick(); selectPauseTab('resume'); };
+  document.getElementById('pTabInventory').onclick = () => { sfx.uiClick(); selectPauseTab('inventory'); };
+  document.getElementById('pTabSettings').onclick  = () => { sfx.uiClick(); selectPauseTab('settings'); };
+
+  // Settings Toggles
   document.getElementById('setSound').onclick = () => { toggleMute(); sfx.uiClick(); };
   document.getElementById('setMobileUI').onclick = () => {
     sfx.uiClick();
@@ -3336,7 +3526,7 @@
 
   document.getElementById('btnOpenCustomEditor').onclick = () => {
     sfx.uiClick();
-    openCustomEditor(settingsOpenedFromPause ? 'pause' : 'menu');
+    openCustomEditor(state === 'paused' ? 'pause' : 'menu');
   };
   document.getElementById('edStickScale').oninput = e => { customCtrl.stickScale = +e.target.value; applyCustomLayout(); };
   document.getElementById('edBtnScale').oninput   = e => { customCtrl.btnScale = +e.target.value; applyCustomLayout(); };
@@ -3370,7 +3560,7 @@
   document.getElementById('btnEquip1').onclick = () => { sfx.uiClick(); closeLootModal(1); };
   document.getElementById('btnLeaveLoot').onclick = () => { sfx.uiClick(); closeLootModal(null); };
   document.getElementById('btnMute').onclick = toggleMute;
-  document.getElementById('btnPause').onclick = () => { sfx.uiClick(); openPause(); };
+  document.getElementById('btnPause').onclick = () => { sfx.uiClick(); openPause('resume'); };
 })();
 </script>
 </body>
